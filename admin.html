@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>admin · aptitude portal</title>
+
+  <script>
+    if (localStorage.getItem("adminLoggedIn") !== "true") {
+      window.location.href = "admin-login.html";
+    }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..800&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { 
+        extend: { 
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            deep: { 950: '#0B0B12', 900: '#13131C', 800: '#1E1E2A' },
+            tcs: { 50: '#eff6ff', 100: '#dbeafe', 600: '#2563eb' },
+            wipro: { 50: '#eef2ff', 100: '#e0e7ff', 600: '#4f46e5' },
+            infosys: { 50: '#ecfeff', 100: '#cffafe', 600: '#0891b2' },
+            accenture: { 50: '#faf5ff', 100: '#f3e8ff', 600: '#9333ea' }
+          }
+        } 
+      }
+    }
+  </script>
+
+  <style>
+    .fade-up { opacity: 0; transform: translateY(20px); transition: opacity 0.6s cubic-bezier(0.2, 0.9, 0.3, 1), transform 0.6s cubic-bezier(0.2, 0.9, 0.3, 1); }
+    .fade-up.visible { opacity: 1; transform: translateY(0); }
+    
+    .bg-grid-pattern { 
+      background-image: radial-gradient(rgba(148, 163, 184, 0.15) 1px, transparent 1px); 
+      background-size: 32px 32px; 
+    }
+
+    .dark body { background-color: #0B0B12; }
+    .dark .bg-white { background-color: #16161F !important; }
+    .dark .bg-slate-50 { background-color: #1a1a24 !important; }
+    .dark .bg-slate-100 { background-color: #1e1e2a !important; }
+    .dark .border-slate-200 { border-color: #2A2A37 !important; }
+    .dark .text-slate-500 { color: #8A8A9E !important; }
+    .dark .text-slate-600 { color: #B0B0C0 !important; }
+    .dark .text-slate-700 { color: #cbd5e1 !important; }
+    .dark .text-slate-800 { color: #e2e8f0 !important; }
+
+    .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+    .dark .custom-scrollbar::-webkit-scrollbar-thumb { background: #2A2A37; }
+
+    .company-badge {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .badge-tcs { background: #dbeafe; color: #1e40af; }
+    .badge-wipro { background: #e0e7ff; color: #3730a3; }
+    .badge-infosys { background: #cffafe; color: #155e75; }
+    .badge-infosys-regular { background: #f0f9ff; color: #0369a1; }
+    .badge-accenture { background: #f3e8ff; color: #6b21a8; }
+    .badge-fullmock { background: #ede9fe; color: #6d28d9; }
+    
+    .dark .badge-tcs { background: #1e3a8a40; color: #93c5fd; }
+    .dark .badge-wipro { background: #3730a340; color: #a5b4fc; }
+    .dark .badge-infosys { background: #155e7540; color: #67e8f9; }
+    .dark .badge-infosys-regular { background: #0369a140; color: #7dd3fc; }
+    .dark .badge-accenture { background: #6b21a840; color: #d8b4fe; }
+    .dark .badge-fullmock { background: #6d28d940; color: #c4b5fd; }
+  </style>
+</head>
+
+<body class="bg-soft-50 dark:bg-[#0B0B12] text-slate-900 dark:text-slate-200 min-h-screen flex flex-col font-sans antialiased relative overflow-x-hidden">
+
+  <div class="absolute inset-0 z-[-1] bg-grid-pattern [mask-image:linear-gradient(to_bottom,white,transparent)] dark:[mask-image:linear-gradient(to_bottom,black,transparent)] pointer-events-none"></div>
+  <div class="fixed top-20 -left-20 w-80 h-80 bg-blue-200/30 dark:bg-blue-800/20 rounded-full blur-[120px] z-[-1]"></div>
+  <div class="fixed bottom-20 -right-20 w-96 h-96 bg-purple-200/30 dark:bg-purple-800/20 rounded-full blur-[140px] z-[-1]"></div>
+
+  <nav class="sticky top-4 z-50 max-w-7xl mx-auto w-[calc(100%-2.5rem)] px-5 py-3 rounded-2xl bg-white/70 dark:bg-[#16161F]/80 backdrop-blur-xl border border-white/30 dark:border-[#2A2A37]/80 shadow-sm">
+    <div class="flex justify-between items-center">
+      <div class="flex items-center gap-3">
+        <span class="text-xl font-semibold tracking-tight">
+          <span class="bg-gradient-to-r from-blue-600 to-indigo-500 bg-clip-text text-transparent">aptitude</span>
+          <span class="text-slate-500 dark:text-slate-500 font-light mx-1">/</span>
+          <span class="text-sm font-medium text-slate-500 dark:text-slate-400">admin</span>
+        </span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="window.location.href='index.html'" class="px-4 py-2 rounded-full bg-white dark:bg-[#1E1E2A] border border-slate-200 dark:border-[#353542] text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#262633] text-sm font-medium shadow-sm transition-all flex items-center gap-1">
+          <span>🌐</span> view site
+        </button>
+        <button onclick="logout()" class="px-4 py-2 rounded-full bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-900/30 text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/20 text-sm font-medium shadow-sm transition-all flex items-center gap-1">
+          <span>🚪</span> logout
+        </button>
+        <button id="themeBtn" onclick="toggleDarkMode()" class="px-3 py-2 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-600 text-sm font-medium transition-all">
+          <span class="dark:hidden">🌙</span>
+          <span class="hidden dark:inline">☀️</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="flex-grow max-w-7xl mx-auto w-full px-4 sm:px-6 py-8">
+    
+    <div class="mb-8">
+      <h1 class="text-3xl font-medium mb-2">Admin Dashboard</h1>
+      <p class="text-sm text-slate-500 dark:text-[#8A8A9E]">Create tests matching exact company patterns with automatic timing</p>
+    </div>
+
+    <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
+      <div class="bg-white/60 dark:bg-[#16161F]/70 backdrop-blur-sm border border-slate-200/60 dark:border-[#2A2A37]/80 rounded-2xl p-5">
+        <p class="text-xs text-slate-500 dark:text-[#8A8A9E] mb-1">Total Tests</p><p id="statsTests" class="text-2xl font-semibold">0</p>
+      </div>
+      <div class="bg-white/60 dark:bg-[#16161F]/70 backdrop-blur-sm border border-slate-200/60 dark:border-[#2A2A37]/80 rounded-2xl p-5">
+        <p class="text-xs text-slate-500 dark:text-[#8A8A9E] mb-1">Total Questions</p><p id="statsQuestions" class="text-2xl font-semibold">0</p>
+      </div>
+      <div class="bg-white/60 dark:bg-[#16161F]/70 backdrop-blur-sm border border-slate-200/60 dark:border-[#2A2A37]/80 rounded-2xl p-5">
+        <p class="text-xs text-slate-500 dark:text-[#8A8A9E] mb-1">Sectional Tests</p><p id="statsSectional" class="text-2xl font-semibold">0</p>
+      </div>
+      <div class="bg-white/60 dark:bg-[#16161F]/70 backdrop-blur-sm border border-slate-200/60 dark:border-[#2A2A37]/80 rounded-2xl p-5">
+        <p class="text-xs text-slate-500 dark:text-[#8A8A9E] mb-1">Full Mocks</p><p id="statsFullMock" class="text-2xl font-semibold">0</p>
+      </div>
+      <div class="bg-white/60 dark:bg-[#16161F]/70 backdrop-blur-sm border border-slate-200/60 dark:border-[#2A2A37]/80 rounded-2xl p-5">
+        <p class="text-xs text-slate-500 dark:text-[#8A8A9E] mb-1">Active Tests</p><p id="statsActive" class="text-2xl font-semibold">0</p>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap gap-2 mb-6 p-1.5 bg-white/50 dark:bg-[#16161F]/60 backdrop-blur-sm border border-slate-200/60 dark:border-[#2A2A37]/80 rounded-2xl w-fit">
+      <button onclick="filterCompany('All')" id="company-All" class="tab-btn px-5 py-2.5 rounded-xl text-sm font-medium transition-all bg-blue-600 text-white shadow-md">All</button>
+      <button onclick="filterCompany('TCS')" id="company-TCS" class="tab-btn px-5 py-2.5 rounded-xl text-sm font-medium text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white transition-all">TCS</button>
+      <button onclick="filterCompany('Wipro')" id="company-Wipro" class="tab-btn px-5 py-2.5 rounded-xl text-sm font-medium text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white transition-all">Wipro</button>
+      <button onclick="filterCompany('Infosys')" id="company-Infosys" class="tab-btn px-5 py-2.5 rounded-xl text-sm font-medium text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white transition-all">Infosys</button>
+      <button onclick="filterCompany('Accenture')" id="company-Accenture" class="tab-btn px-5 py-2.5 rounded-xl text-sm font-medium text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white transition-all">Accenture</button>
+      <button onclick="filterCompany('FullMock')" id="company-FullMock" class="tab-btn px-5 py-2.5 rounded-xl text-sm font-medium text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white transition-all">📋 Full Mocks</button>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      
+      <!-- Left Column - Create Test -->
+      <div class="lg:col-span-1 space-y-6">
+        
+        <div class="bg-white/60 dark:bg-[#16161F]/70 backdrop-blur-sm border border-slate-200/60 dark:border-[#2A2A37]/80 rounded-3xl p-6">
+          <h3 class="text-lg font-semibold mb-4 flex items-center gap-2">
+            <span class="w-6 h-6 bg-blue-100 dark:bg-blue-900/30 rounded-lg flex items-center justify-center text-sm">➕</span> 
+            Create New Test
+          </h3>
+
+          <form id="createTestForm" class="space-y-4">
+            <div>
+              <label class="block text-xs font-medium text-slate-500 dark:text-[#8A8A9E] mb-1.5">Test Type *</label>
+              <select id="testType" onchange="updateFormForType()" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-[#2A2A37] bg-white dark:bg-[#1E1E2A] text-sm focus:border-blue-400 outline-none transition-all" required>
+                <option value="sectional">📚 Sectional Practice (25 Qs)</option>
+                <option value="fullmock">📋 Full Length Mock (Real Pattern)</option>
+              </select>
+            </div>
+
+            <div id="companyField">
+              <label class="block text-xs font-medium text-slate-500 dark:text-[#8A8A9E] mb-1.5">Company *</label>
+              <select id="testCompany" onchange="updateCompanySpecificFields()" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-[#2A2A37] bg-white dark:bg-[#1E1E2A] text-sm focus:border-blue-400 outline-none transition-all" required>
+                <option value="TCS">TCS NQT</option>
+                <option value="Wipro">Wipro Elite NTH</option>
+                <option value="Infosys">Infosys</option>
+                <option value="Accenture">Accenture ASE</option>
+              </select>
+            </div>
+
+            <!-- Infosys Role Selection (only shows for Infosys) -->
+            <div id="infosysRoleField" style="display: none;">
+              <label class="block text-xs font-medium text-slate-500 dark:text-[#8A8A9E] mb-1.5">Infosys Role *</label>
+              <select id="infosysRole" onchange="updateInfosysSections()" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-[#2A2A37] bg-white dark:bg-[#1E1E2A] text-sm focus:border-blue-400 outline-none transition-all">
+                <option value="sp-dse">🎯 SP/DSE (Premium - Pure Coding)</option>
+                <option value="regular">👨‍💻 Systems Engineer (Regular)</option>
+              </select>
+            </div>
+
+            <div id="sectionField">
+              <label class="block text-xs font-medium text-slate-500 dark:text-[#8A8A9E] mb-1.5">Section *</label>
+              <select id="testSection" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-[#2A2A37] bg-white dark:bg-[#1E1E2A] text-sm focus:border-blue-400 outline-none transition-all"></select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-slate-500 dark:text-[#8A8A9E] mb-1.5">Test Title *</label>
+              <input type="text" id="testTitle" placeholder="e.g. TCS Numerical Practice Set 1" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-[#2A2A37] bg-white dark:bg-[#1E1E2A] text-sm focus:border-blue-400 outline-none transition-all">
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-slate-500 dark:text-[#8A8A9E] mb-1.5">Duration (minutes) *</label>
+              <input type="number" id="testTime" value="30" min="5" max="250" readonly class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-[#2A2A37] bg-gray-100 dark:bg-gray-800 text-sm focus:border-blue-400 outline-none transition-all cursor-not-allowed">
+              <p class="text-xs text-green-600 dark:text-green-400 mt-1">⏱️ Auto-set based on exam pattern</p>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-slate-500 dark:text-[#8A8A9E] mb-1.5">Difficulty Level</label>
+              <select id="testLevel" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-[#2A2A37] bg-white dark:bg-[#1E1E2A] text-sm focus:border-blue-400 outline-none transition-all">
+                <option value="Mixed">Mixed</option>
+                <option value="Beginner">Beginner</option>
+                <option value="Intermediate">Intermediate</option>
+                <option value="Advanced">Advanced</option>
+              </select>
+            </div>
+
+            <div class="flex flex-col gap-2 pt-2">
+              <button type="submit" class="w-full px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-medium shadow-md transition-all active:scale-95 text-sm">Create Empty Test</button>
+              <button type="button" onclick="generateWithAI()" class="w-full px-6 py-3 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-medium shadow-md transition-all active:scale-95 text-sm flex items-center justify-center gap-2">
+                <span>⚡</span> Auto-Generate Questions
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="bg-white/60 dark:bg-[#16161F]/70 backdrop-blur-sm border border-slate-200/60 dark:border-[#2A2A37]/80 rounded-3xl p-6">
+          <h3 class="text-lg font-semibold mb-4 flex items-center gap-2">
+            <span class="w-6 h-6 bg-indigo-100 dark:bg-indigo-900/30 rounded-lg flex items-center justify-center text-sm">📝</span> 
+            Add Question Manually
+          </h3>
+
+          <form id="addQuestionForm" class="space-y-4">
+            <div>
+              <label class="block text-xs font-medium text-slate-500 dark:text-[#8A8A9E] mb-1.5">Select Test *</label>
+              <select id="questionTest" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-[#2A2A37] bg-white dark:bg-[#1E1E2A] text-sm focus:border-indigo-400 outline-none transition-all"></select>
+            </div>
+            
+            <div>
+              <label class="block text-xs font-medium text-slate-500 dark:text-[#8A8A9E] mb-1.5">Section/Subject *</label>
+              <select id="questionSubject" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-[#2A2A37] bg-white dark:bg-[#1E1E2A] text-sm focus:border-indigo-400 outline-none transition-all">
+                <!-- Dynamically populated based on test selection -->
+              </select>
+            </div>
+
+            <div><textarea id="questionText" rows="2" required placeholder="Enter question text..." class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-[#2A2A37] bg-white dark:bg-[#1E1E2A] text-sm focus:border-indigo-400 outline-none transition-all resize-none"></textarea></div>
+
+            <div class="space-y-2">
+              <input type="text" id="optA" placeholder="Option A" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-[#2A2A37] bg-white dark:bg-[#1E1E2A] text-sm focus:border-indigo-400">
+              <input type="text" id="optB" placeholder="Option B" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-[#2A2A37] bg-white dark:bg-[#1E1E2A] text-sm focus:border-indigo-400">
+              <input type="text" id="optC" placeholder="Option C" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-[#2A2A37] bg-white dark:bg-[#1E1E2A] text-sm focus:border-indigo-400">
+              <input type="text" id="optD" placeholder="Option D" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-[#2A2A37] bg-white dark:bg-[#1E1E2A] text-sm focus:border-indigo-400">
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-500 dark:text-[#8A8A9E] mb-1.5">Correct Answer</label>
+                <select id="correctAnswer" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-[#2A2A37] bg-white dark:bg-[#1E1E2A] text-sm focus:border-indigo-400">
+                  <option value="0">Option A</option><option value="1">Option B</option><option value="2">Option C</option><option value="3">Option D</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-500 dark:text-[#8A8A9E] mb-1.5">Difficulty</label>
+                <select id="questionLevel" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-[#2A2A37] bg-white dark:bg-[#1E1E2A] text-sm focus:border-indigo-400">
+                  <option value="Easy">Easy</option><option value="Medium">Medium</option><option value="Hard">Hard</option>
+                </select>
+              </div>
+            </div>
+
+            <button type="submit" class="w-full px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-medium shadow-md transition-all active:scale-95 text-sm">Add Question</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Right Column - Test Library -->
+      <div class="lg:col-span-2">
+        <div class="bg-white/60 dark:bg-[#16161F]/70 backdrop-blur-sm border border-slate-200/60 dark:border-[#2A2A37]/80 rounded-3xl p-6 h-full">
+          <div class="flex justify-between items-center mb-6 pb-4 border-b border-slate-200/60 dark:border-[#2A2A37]/80">
+            <h3 class="text-lg font-semibold">Test Library</h3>
+            <button onclick="clearAllData()" class="px-4 py-2 rounded-lg bg-red-50 dark:bg-red-900/10 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-900/30 hover:bg-red-100 text-xs font-medium transition-all">Clear All Data</button>
+          </div>
+          <div id="testList" class="space-y-4 max-h-[700px] overflow-y-auto custom-scrollbar pr-2"></div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    const GROQ_API_KEY = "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";
+    let currentFilter = 'All';
+
+    // Company-specific timing and section configurations
+    const companyConfig = {
+      'TCS': {
+        fullmockTime: 190,
+        sectionalSections: ['Numerical Ability', 'Logical Reasoning', 'Verbal Ability', 'Coding'],
+        fullmockSections: [
+          { name: 'Numerical Ability', count: 20 },
+          { name: 'Logical Reasoning', count: 20 },
+          { name: 'Verbal Ability', count: 25 },
+          { name: 'Advanced Quant', count: 15 },
+          { name: 'Advanced Reasoning', count: 15 },
+          { name: 'Coding', count: 3 }
+        ]
+      },
+      'Wipro': {
+        fullmockTime: 128,
+        sectionalSections: ['Logical Ability', 'Quantitative Ability', 'Verbal Ability', 'Written Communication', 'Coding'],
+        fullmockSections: [
+          { name: 'Logical Ability', count: 16 },
+          { name: 'Quantitative Ability', count: 16 },
+          { name: 'Verbal Ability', count: 16 },
+          { name: 'Written Communication', count: 1 },
+          { name: 'Coding', count: 2 }
+        ]
+      },
+      'Infosys': {
+        spDseTime: 180,
+        regularTime: 100,
+        spDseSections: ['Coding - Easy', 'Coding - Medium', 'Coding - Hard', 'Pseudocode'],
+        regularSections: ['Logical Reasoning', 'Mathematical Ability', 'Verbal Ability', 'Pseudocode', 'Puzzle Solving', 'Coding'],
+        spDseFullmock: [
+          { name: 'Coding - Easy', count: 8 },
+          { name: 'Coding - Medium', count: 9 },
+          { name: 'Coding - Hard', count: 8 }
+        ],
+        regularFullmock: [
+          { name: 'Logical Reasoning', count: 15 },
+          { name: 'Mathematical Ability', count: 10 },
+          { name: 'Verbal Ability', count: 20 },
+          { name: 'Pseudocode', count: 4 },
+          { name: 'Puzzle Solving', count: 5 }
+        ]
+      },
+      'Accenture': {
+        fullmockTime: 175,
+        sectionalSections: ['Cognitive', 'Technical', 'Coding', 'Communication', 'Pseudocode', 'MS Office'],
+        fullmockSections: [
+          { name: 'Cognitive', count: 50 },
+          { name: 'Technical', count: 40 },
+          { name: 'Coding', count: 3 },
+          { name: 'Communication', count: 1 }
+        ]
+      }
+    };
+
+    // Dark mode toggle function
+    function toggleDarkMode() {
+      const html = document.documentElement;
+      if (html.classList.contains('dark')) {
+        html.classList.remove('dark');
+        localStorage.theme = 'light';
+      } else {
+        html.classList.add('dark');
+        localStorage.theme = 'dark';
+      }
+    }
+
+    // Initialize dark mode
+    (function() {
+      const html = document.documentElement;
+      if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        html.classList.add('dark');
+      } else {
+        html.classList.remove('dark');
+      }
+    })();
+
+    function updateCompanySpecificFields() {
+      const company = document.getElementById('testCompany').value;
+      const infosysRoleField = document.getElementById('infosysRoleField');
+      const type = document.getElementById('testType').value;
+
+      // Show/hide Infosys role selector
+      if (company === 'Infosys') {
+        infosysRoleField.style.display = 'block';
+        updateInfosysSections();
+      } else {
+        infosysRoleField.style.display = 'none';
+      }
+
+      updateFormForType();
+    }
+
+    function updateInfosysSections() {
+      const role = document.getElementById('infosysRole').value;
+      const type = document.getElementById('testType').value;
+      const sectionSelect = document.getElementById('testSection');
+      
+      if (type === 'sectional') {
+        const sections = role === 'sp-dse' ? companyConfig.Infosys.spDseSections : companyConfig.Infosys.regularSections;
+        sectionSelect.innerHTML = sections.map(s => `<option value="${s}">${s}</option>`).join('');
+      }
+    }
+
+    function updateFormForType() {
+      const type = document.getElementById('testType').value;
+      const company = document.getElementById('testCompany').value;
+      const sectionField = document.getElementById('sectionField');
+      const timeInput = document.getElementById('testTime');
+      const infosysRole = document.getElementById('infosysRole')?.value;
+
+      // Auto-set time based on company and type
+      if (type === 'fullmock') {
+        sectionField.style.display = 'none';
+        
+        if (company === 'Infosys') {
+          timeInput.value = infosysRole === 'sp-dse' ? companyConfig.Infosys.spDseTime : companyConfig.Infosys.regularTime;
+        } else {
+          timeInput.value = companyConfig[company]?.fullmockTime || 120;
+        }
+        document.querySelector('#companyField label').innerHTML = 'Company * <span class="text-purple-500">(full mock pattern)</span>';
+      } else {
+        sectionField.style.display = 'block';
+        timeInput.value = 30;
+        document.querySelector('#companyField label').innerHTML = 'Company *';
+        
+        if (company === 'Infosys') {
+          updateInfosysSections();
+        } else {
+          const sectionSelect = document.getElementById('testSection');
+          const sections = companyConfig[company]?.sectionalSections || [];
+          sectionSelect.innerHTML = sections.map(s => `<option value="${s}">${s}</option>`).join('');
+        }
+      }
+    }
+
+    window.onload = () => {
+      updateCompanySpecificFields();
+      loadData();
+      setTimeout(() => document.querySelectorAll('.fade-up').forEach(el => el.classList.add('visible')), 50);
+    };
+
+    function loadData() {
+      updateStats();
+      updateTestDropdown();
+      renderTests();
+    }
+
+    function updateStats() {
+      const tests = JSON.parse(localStorage.getItem('mockTestsDB')) || [];
+      const questions = JSON.parse(localStorage.getItem('customQuestions')) || [];
+      
+      document.getElementById('statsTests').innerText = tests.length;
+      document.getElementById('statsQuestions').innerText = questions.length;
+      document.getElementById('statsSectional').innerText = tests.filter(t => t.type !== 'fullmock').length;
+      document.getElementById('statsFullMock').innerText = tests.filter(t => t.type === 'fullmock').length;
+      document.getElementById('statsActive').innerText = tests.filter(t => questions.filter(q => q.testId === t.id).length > 0).length;
+    }
+
+    function updateTestDropdown() {
+      const tests = JSON.parse(localStorage.getItem('mockTestsDB')) || [];
+      const dropdown = document.getElementById('questionTest');
+      dropdown.innerHTML = tests.length === 0 ? '<option value="">No tests available</option>' : 
+        '<option value="">-- Choose a test --</option>' + tests.map(t => 
+          `<option value="${t.id}" data-company="${t.company}" data-role="${t.infosysRole || ''}">${t.type === 'fullmock' ? '📋' : '📚'} [${t.company}] ${t.title}</option>`
+        ).join('');
+
+      // Update subject dropdown when test changes
+      document.getElementById('questionTest').addEventListener('change', function(e) {
+        const selectedOption = e.target.options[e.target.selectedIndex];
+        const company = selectedOption?.dataset.company;
+        const role = selectedOption?.dataset.role;
+        updateSubjectDropdown(company, role);
+      });
+    }
+
+    function updateSubjectDropdown(company, role) {
+      const subjectSelect = document.getElementById('questionSubject');
+      let options = [];
+      
+      if (company === 'Infosys') {
+        if (role === 'sp-dse') {
+          options = companyConfig.Infosys.spDseSections;
+        } else {
+          options = companyConfig.Infosys.regularSections;
+        }
+      } else if (company) {
+        options = companyConfig[company]?.sectionalSections || [];
+      } else {
+        options = ['Numerical Ability', 'Logical Reasoning', 'Verbal Ability', 'Coding'];
+      }
+      
+      subjectSelect.innerHTML = options.map(s => `<option value="${s}">${s}</option>`).join('');
+    }
+
+    function filterCompany(company) {
+      currentFilter = company;
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.className = "tab-btn px-5 py-2.5 rounded-xl text-sm font-medium text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white transition-all";
+      });
+      const activeTab = document.getElementById(`company-${company}`);
+      if (activeTab) activeTab.className = "tab-btn px-5 py-2.5 rounded-xl text-sm font-medium transition-all bg-blue-600 text-white shadow-md";
+      renderTests();
+    }
+
+    document.getElementById('createTestForm').onsubmit = (e) => {
+      e.preventDefault();
+      const type = document.getElementById('testType').value;
+      const company = document.getElementById('testCompany').value;
+      const infosysRole = company === 'Infosys' ? document.getElementById('infosysRole').value : null;
+      
+      // Get the correct section value
+      let section = type === 'fullmock' ? 'Full Length' : document.getElementById('testSection').value;
+      
+      // For Infosys regular, we need to store the role for proper section filtering
+      const test = {
+        id: 'test_' + Date.now(),
+        type: type,
+        company: company,
+        infosysRole: infosysRole,
+        section: section,
+        title: document.getElementById('testTitle').value,
+        time: parseInt(document.getElementById('testTime').value),
+        level: document.getElementById('testLevel').value,
+        createdAt: new Date().toISOString()
+      };
+      
+      let tests = JSON.parse(localStorage.getItem('mockTestsDB')) || [];
+      tests.push(test);
+      localStorage.setItem('mockTestsDB', JSON.stringify(tests));
+      document.getElementById('testTitle').value = '';
+      loadData();
+      showNotification(`✅ Test created successfully!`);
+    };
+
+    async function generateWithAI() {
+      const type = document.getElementById('testType').value;
+      const company = document.getElementById('testCompany').value;
+      const infosysRole = company === 'Infosys' ? document.getElementById('infosysRole').value : null;
+      const title = document.getElementById('testTitle').value || 
+        (type === 'fullmock' ? 
+          (company === 'Infosys' ? 
+            `Infosys ${infosysRole === 'sp-dse' ? 'SP/DSE' : 'Regular'} Full Mock` : 
+            `${company} Full Mock`) : 
+          `${company} ${document.getElementById('testSection').value} Practice`);
+      
+      const generateBtn = document.querySelector('[onclick="generateWithAI()"]');
+      const originalText = generateBtn.innerHTML;
+      generateBtn.disabled = true;
+
+      try {
+        let sectionsToGen = [];
+        
+        if (type === 'fullmock') {
+          if (company === 'Infosys') {
+            sectionsToGen = infosysRole === 'sp-dse' ? 
+              companyConfig.Infosys.spDseFullmock : 
+              companyConfig.Infosys.regularFullmock;
+          } else {
+            sectionsToGen = companyConfig[company]?.fullmockSections || [];
+          }
+        } else {
+          const section = document.getElementById('testSection').value;
+          sectionsToGen = [{ name: section, count: 25 }];
+        }
+
+        let allGeneratedQuestions = [];
+        
+        for (let i = 0; i < sectionsToGen.length; i++) {
+          const sec = sectionsToGen[i];
+          generateBtn.innerHTML = `⏳ Generating ${sec.name}... (${i+1}/${sectionsToGen.length})`;
+
+          const promptText = `Generate EXACTLY ${sec.count} multiple-choice questions for ${company} placement exam, section: ${sec.name}. 
+          Difficulty: Mixed. Return ONLY a JSON array. Format: [{"text": "Q?", "options": ["A","B","C","D"], "correct": 0}]`;
+
+          const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+            method: "POST",
+            headers: { "Authorization": `Bearer ${GROQ_API_KEY}`, "Content-Type": "application/json" },
+            body: JSON.stringify({
+              messages: [{ role: "user", content: promptText }],
+              model: "llama-3.3-70b-versatile", temperature: 0.7, max_tokens: 6000
+            })
+          });
+
+          const data = await response.json();
+          if (data.error) throw new Error(data.error.message);
+
+          const content = data.choices[0].message.content;
+          const jsonMatch = content.match(/\[[\s\S]*\]/);
+          
+          if (jsonMatch) {
+            const parsed = JSON.parse(jsonMatch[0]);
+            parsed.forEach(q => {
+              allGeneratedQuestions.push({
+                ...q,
+                subject: sec.name
+              });
+            });
+          }
+
+          if (i < sectionsToGen.length - 1) {
+            await new Promise(resolve => setTimeout(resolve, 1500));
+          }
+        }
+
+        const testId = 'test_ai_' + Date.now();
+        const newTest = {
+          id: testId, 
+          type: type, 
+          company: company,
+          infosysRole: infosysRole,
+          section: type === 'fullmock' ? 'Full Length' : document.getElementById('testSection').value,
+          title: title, 
+          time: parseInt(document.getElementById('testTime').value),
+          level: document.getElementById('testLevel').value, 
+          createdAt: new Date().toISOString()
+        };
+
+        let tests = JSON.parse(localStorage.getItem('mockTestsDB')) || [];
+        tests.push(newTest);
+        localStorage.setItem('mockTestsDB', JSON.stringify(tests));
+
+        let questionsDB = JSON.parse(localStorage.getItem('customQuestions')) || [];
+        allGeneratedQuestions.forEach((q, index) => {
+          questionsDB.push({
+            id: Date.now() + index, 
+            testId: testId, 
+            company: company,
+            infosysRole: infosysRole,
+            subject: q.subject,
+            text: q.text, 
+            options: q.options, 
+            correct: q.correct, 
+            level: document.getElementById('testLevel').value
+          });
+        });
+        localStorage.setItem('customQuestions', JSON.stringify(questionsDB));
+
+        loadData();
+        showNotification(`✅ Generated ${allGeneratedQuestions.length} questions!`);
+        
+      } catch (error) {
+        console.error('AI Generation Error:', error);
+        showNotification('❌ Generation failed. Try again.', 'error');
+      } finally {
+        generateBtn.innerHTML = originalText;
+        generateBtn.disabled = false;
+      }
+    }
+
+    document.getElementById('addQuestionForm').onsubmit = (e) => {
+      e.preventDefault();
+      const testId = document.getElementById('questionTest').value;
+      if (!testId) return alert('Select a test');
+
+      const tests = JSON.parse(localStorage.getItem('mockTestsDB')) || [];
+      const test = tests.find(t => t.id === testId);
+
+      const question = {
+        id: Date.now(), 
+        testId: testId, 
+        company: test.company,
+        infosysRole: test.infosysRole,
+        subject: document.getElementById('questionSubject').value,
+        text: document.getElementById('questionText').value,
+        options: [
+          document.getElementById('optA').value,
+          document.getElementById('optB').value,
+          document.getElementById('optC').value,
+          document.getElementById('optD').value
+        ],
+        correct: parseInt(document.getElementById('correctAnswer').value),
+        level: document.getElementById('questionLevel').value
+      };
+
+      let questions = JSON.parse(localStorage.getItem('customQuestions')) || [];
+      questions.push(question);
+      localStorage.setItem('customQuestions', JSON.stringify(questions));
+      
+      document.getElementById('addQuestionForm').reset();
+      loadData();
+      showNotification('✅ Question added!');
+    };
+
+    function renderTests() {
+      const container = document.getElementById('testList');
+      const tests = JSON.parse(localStorage.getItem('mockTestsDB')) || [];
+      const questions = JSON.parse(localStorage.getItem('customQuestions')) || [];
+
+      let filteredTests = tests;
+      if (currentFilter !== 'All') {
+        if (currentFilter === 'FullMock') {
+          filteredTests = tests.filter(t => t.type === 'fullmock');
+        } else {
+          filteredTests = tests.filter(t => t.company === currentFilter);
+        }
+      }
+
+      if (filteredTests.length === 0) {
+        container.innerHTML = `<div class="text-center py-12 text-5xl opacity-30">📭</div>`;
+        return;
+      }
+
+      container.innerHTML = filteredTests.reverse().map(test => {
+        const testQs = questions.filter(q => q.testId === test.id);
+        const isFullMock = test.type === 'fullmock';
+        let badgeClass = isFullMock ? 'badge-fullmock' : `badge-${test.company.toLowerCase()}`;
+        
+        // Special handling for Infosys roles
+        if (test.company === 'Infosys' && !isFullMock) {
+          badgeClass = test.infosysRole === 'sp-dse' ? 'badge-infosys' : 'badge-infosys-regular';
+        }
+
+        // Group questions by section
+        const sections = {};
+        testQs.forEach(q => {
+          const sec = q.subject || 'General';
+          sections[sec] = (sections[sec] || 0) + 1;
+        });
+
+        const easyCount = testQs.filter(q => q.level === 'Easy').length;
+        const mediumCount = testQs.filter(q => q.level === 'Medium').length;
+        const hardCount = testQs.filter(q => q.level === 'Hard').length;
+
+        const roleDisplay = test.infosysRole === 'sp-dse' ? 'SP/DSE' : (test.infosysRole === 'regular' ? 'Regular' : '');
+
+        return `
+          <div class="bg-slate-50 dark:bg-slate-800/30 border border-slate-200 dark:border-[#2A2A37] rounded-xl p-5 hover:shadow-md transition-all">
+            <div class="flex justify-between items-start mb-3">
+              <div>
+                <div class="flex items-center gap-2 mb-2">
+                  <span class="px-3 py-1 rounded-full text-xs font-medium ${badgeClass}">
+                    ${isFullMock ? '📋' : ''} ${test.company} ${roleDisplay}
+                  </span>
+                  <span class="text-xs px-2 py-1 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300">
+                    ${isFullMock ? 'Full Length Mock' : test.section}
+                  </span>
+                </div>
+                <h4 class="font-semibold text-lg mb-1">${test.title}</h4>
+                <div class="flex items-center gap-3 text-xs text-slate-500 dark:text-[#8A8A9E]">
+                  <span>⏱️ ${test.time} min</span>
+                  <span>📋 ${testQs.length} Qs</span>
+                  <span>📊 ${test.level}</span>
+                </div>
+                
+                ${testQs.length > 0 ? `
+                  <div class="flex gap-2 mt-2">
+                    ${easyCount > 0 ? `<span class="text-xs px-2 py-0.5 bg-emerald-100 text-emerald-700 rounded-full">Easy: ${easyCount}</span>` : ''}
+                    ${mediumCount > 0 ? `<span class="text-xs px-2 py-0.5 bg-amber-100 text-amber-700 rounded-full">Medium: ${mediumCount}</span>` : ''}
+                    ${hardCount > 0 ? `<span class="text-xs px-2 py-0.5 bg-rose-100 text-rose-700 rounded-full">Hard: ${hardCount}</span>` : ''}
+                  </div>
+                ` : ''}
+                
+                ${isFullMock && Object.keys(sections).length > 0 ? `
+                  <div class="mt-2 flex flex-wrap gap-1">
+                    ${Object.entries(sections).map(([sec, count]) => {
+                      let secColor = 'slate';
+                      if (sec.includes('Numerical') || sec.includes('Quant')) secColor = 'blue';
+                      else if (sec.includes('Logical')) secColor = 'indigo';
+                      else if (sec.includes('Verbal')) secColor = 'emerald';
+                      else if (sec.includes('Coding')) secColor = 'rose';
+                      else if (sec.includes('Cognitive')) secColor = 'purple';
+                      else if (sec.includes('Technical')) secColor = 'amber';
+                      
+                      return `<span class="text-xs px-2 py-0.5 bg-${secColor}-100 dark:bg-${secColor}-900/20 text-${secColor}-700 dark:text-${secColor}-300 rounded-full">${sec}: ${count}</span>`;
+                    }).join('')}
+                  </div>
+                ` : ''}
+              </div>
+              <div class="flex gap-1">
+                <button onclick="previewTest('${test.id}')" class="text-blue-400 hover:text-blue-600 text-sm p-1.5" title="Preview on company page">👁️</button>
+                <button onclick="deleteTest('${test.id}')" class="text-red-400 hover:text-red-600 text-lg p-1">×</button>
+              </div>
+            </div>
+            
+            ${testQs.length > 0 ? `
+              <div class="mt-3 pt-3 border-t border-slate-200 dark:border-[#2A2A37]">
+                <p class="text-xs font-medium text-slate-500 mb-2">Preview Questions:</p>
+                <div class="space-y-2 max-h-32 overflow-y-auto text-xs">
+                  ${testQs.slice(0, 3).map(q => `
+                    <div class="p-2 bg-white dark:bg-slate-800/50 rounded-lg flex justify-between">
+                      <span class="font-medium truncate">${q.text.substring(0, 50)}...</span>
+                      <span class="ml-2 px-1.5 py-0.5 rounded text-xs ${
+                        q.level === 'Easy' ? 'bg-emerald-100 text-emerald-700' :
+                        q.level === 'Medium' ? 'bg-amber-100 text-amber-700' :
+                        'bg-rose-100 text-rose-700'
+                      }">${q.level}</span>
+                    </div>
+                  `).join('')}
+                  ${testQs.length > 3 ? `<div class="text-xs text-center text-slate-400">+${testQs.length - 3} more</div>` : ''}
+                </div>
+              </div>
+            ` : `
+              <div class="mt-3 pt-3 border-t border-slate-200 dark:border-[#2A2A37]">
+                <p class="text-xs text-amber-600">⚠️ No questions yet. Add questions using the form or generate with AI.</p>
+              </div>
+            `}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function previewTest(testId) {
+      const tests = JSON.parse(localStorage.getItem('mockTestsDB')) || [];
+      const test = tests.find(t => t.id === testId);
+      if (!test) return;
+      
+      const companyPages = {
+        'TCS': 'tcs.html',
+        'Wipro': 'wipro.html',
+        'Infosys': test.infosysRole === 'sp-dse' ? 'infosys.html' : 'infosys-regular.html',
+        'Accenture': 'accenture.html'
+      };
+      
+      if (companyPages[test.company]) {
+        localStorage.setItem('previewTestId', testId);
+        window.open(companyPages[test.company], '_blank');
+      }
+    }
+
+    function deleteTest(testId) {
+      if (!confirm('Delete this test and all its questions?')) return;
+      let tests = JSON.parse(localStorage.getItem('mockTestsDB')) || [];
+      tests = tests.filter(t => t.id !== testId);
+      localStorage.setItem('mockTestsDB', JSON.stringify(tests));
+      
+      let qs = JSON.parse(localStorage.getItem('customQuestions')) || [];
+      qs = qs.filter(q => q.testId !== testId);
+      localStorage.setItem('customQuestions', JSON.stringify(qs));
+      
+      loadData();
+      showNotification('✅ Test deleted');
+    }
+
+    function clearAllData() { 
+      if(confirm('⚠️ Delete ALL tests and questions?')) { 
+        localStorage.removeItem('mockTestsDB');
+        localStorage.removeItem('customQuestions');
+        location.reload(); 
+      } 
+    }
+
+    function logout() { 
+      localStorage.removeItem('adminLoggedIn'); 
+      window.location.href = 'admin-login.html'; 
+    }
+
+    function showNotification(msg, type = 'success') {
+      const n = document.createElement('div');
+      n.className = `fixed bottom-4 right-4 text-white px-4 py-2 rounded-lg text-sm z-50 ${type==='success' ? 'bg-emerald-600' : 'bg-red-600'}`;
+      n.innerText = msg; document.body.appendChild(n); setTimeout(() => n.remove(), 3000);
+    }
+  </script>
+</body>
+</html>

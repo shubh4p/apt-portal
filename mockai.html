@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>quiet practice · ai engine</title>
+
+  <script>
+    if (!localStorage.getItem("username")) window.location.href = "login.html";
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..700&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Space Grotesk', 'monospace'],
+          },
+          colors: {
+            neutral: {
+              950: '#0c0c0f',
+              900: '#141417',
+              800: '#1e1e22',
+              700: '#2b2b30',
+            }
+          },
+          animation: {
+            'fade-in': 'fadeIn 0.4s ease-out',
+            'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'shimmer': 'shimmer 2.2s linear infinite',
+          },
+          keyframes: {
+            fadeIn: {
+              '0%': { opacity: '0', transform: 'translateY(6px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' },
+            },
+            shimmer: {
+              '0%': { backgroundPosition: '200% 0' },
+              '100%': { backgroundPosition: '-200% 0' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* minimal custom style – soft borders, calm background, thin grid */
+    body {
+      background-color: #f8f8fc;
+    }
+    .dark body {
+      background-color: #0c0c0f;
+    }
+    .bg-subtle-grid {
+      background-image: 
+        linear-gradient(rgba(180, 180, 200, 0.1) 1px, transparent 1px),
+        linear-gradient(to right, rgba(180, 180, 200, 0.05) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+    .glass-card {
+      backdrop-filter: blur(2px);
+      background-color: rgba(255, 255, 255, 0.6);
+    }
+    .dark .glass-card {
+      background-color: rgba(18, 18, 22, 0.8);
+    }
+    /* subtle focus ring */
+    *:focus-visible {
+      outline: 2px solid #a5b4fc;
+      outline-offset: 2px;
+    }
+    select {
+      background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23818198' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 1rem center;
+      background-size: 1.2em;
+    }
+    .dark select {
+      background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a0a0b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    }
+    /* hide number spinners */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+  </style>
+</head>
+<body class="dark:bg-neutral-950 text-neutral-800 dark:text-neutral-200 antialiased font-sans min-h-screen flex items-center justify-center p-5 relative">
+
+  <!-- very quiet grid background -->
+  <div class="absolute inset-0 bg-subtle-grid opacity-30 dark:opacity-20 pointer-events-none"></div>
+  
+  <!-- floating blur (very soft) -->
+  <div class="fixed top-1/3 -left-20 w-72 h-72 bg-indigo-200/30 dark:bg-indigo-900/20 rounded-full blur-[80px] -z-10"></div>
+  <div class="fixed bottom-1/4 -right-20 w-80 h-80 bg-purple-200/30 dark:bg-purple-900/20 rounded-full blur-[90px] -z-10"></div>
+
+  <div class="w-full max-w-lg mx-auto relative z-10 animate-fade-in">
+    
+    <!-- back button – quieter, simple -->
+    <button onclick="window.location.href='index.html'" class="group mb-6 flex items-center gap-1.5 text-sm font-medium text-neutral-500 hover:text-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-200 transition px-3 py-1.5 -ml-2 rounded-full">
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      <span>back to dashboard</span>
+    </button>
+
+    <!-- main card – minimalist, airy, subtle border -->
+    <div class="rounded-3xl border border-neutral-200/70 dark:border-neutral-800/70 bg-white/80 dark:bg-neutral-900/70 backdrop-blur-sm shadow-xl shadow-indigo-500/5 overflow-hidden transition-all">
+      
+      <!-- header – clean, small, with accent dot -->
+      <div class="px-7 pt-7 pb-4 flex items-center justify-between border-b border-neutral-200/60 dark:border-neutral-800/50">
+        <div>
+          <span class="text-xs font-medium text-indigo-500 dark:text-indigo-400 tracking-widest uppercase">adaptive · ai</span>
+          <h2 class="text-2xl font-display font-semibold tracking-tight mt-0.5 text-neutral-800 dark:text-neutral-100">practice engine</h2>
+        </div>
+        <div class="w-9 h-9 rounded-full bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60 flex items-center justify-center text-indigo-500 text-lg">
+          ✦
+        </div>
+      </div>
+
+      <!-- configuration section (visible by default) -->
+      <div id="aiConfigSection" class="p-7 space-y-6">
+        
+        <!-- company selector -->
+        <div class="space-y-1.5">
+          <label class="flex items-center gap-1.5 text-xs font-medium text-neutral-500 dark:text-neutral-400 tracking-wide uppercase">
+            <span class="text-base">🏛️</span> Firm
+          </label>
+          <select id="aiCompany" onchange="updateAISectionDropdown()" class="w-full px-4 py-3 rounded-2xl border border-neutral-200 dark:border-neutral-700/80 bg-white/80 dark:bg-neutral-800/50 text-neutral-800 dark:text-neutral-200 text-sm font-medium focus:border-indigo-300 dark:focus:border-indigo-600 transition appearance-none shadow-sm">
+            <option value="TCS">TCS (Tata Consultancy Services)</option>
+            <option value="Wipro">Wipro · Elite</option>
+            <option value="Infosys">Infosys · SP/DSE</option>
+            <option value="Accenture">Accenture · ASE</option>
+          </select>
+        </div>
+
+        <!-- format toggle: two soft cards -->
+        <div class="space-y-1.5">
+          <label class="flex items-center gap-1.5 text-xs font-medium text-neutral-500 dark:text-neutral-400 tracking-wide uppercase">
+            <span class="text-base">⚡</span> Format
+          </label>
+          <div class="grid grid-cols-2 gap-3">
+            <label class="relative cursor-pointer">
+              <input type="radio" name="aiTestType" value="sectional" class="peer sr-only" checked onchange="toggleAISection()">
+              <div class="p-3.5 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800/40 peer-checked:border-indigo-400 dark:peer-checked:border-indigo-500/80 peer-checked:bg-indigo-50/50 dark:peer-checked:bg-indigo-950/20 transition-all flex flex-col items-center text-center">
+                <span class="text-xl mb-1 opacity-80">🎯</span>
+                <span class="text-sm font-medium text-neutral-700 dark:text-neutral-300">sectional</span>
+                <span class="text-[11px] text-neutral-400 dark:text-neutral-500 mt-0.5">one subject</span>
+              </div>
+            </label>
+            <label class="relative cursor-pointer">
+              <input type="radio" name="aiTestType" value="fullmock" class="peer sr-only" onchange="toggleAISection()">
+              <div class="p-3.5 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800/40 peer-checked:border-indigo-400 dark:peer-checked:border-indigo-500/80 peer-checked:bg-indigo-50/50 dark:peer-checked:bg-indigo-950/20 transition-all flex flex-col items-center text-center">
+                <span class="text-xl mb-1 opacity-80">🌿</span>
+                <span class="text-sm font-medium text-neutral-700 dark:text-neutral-300">full mock</span>
+                <span class="text-[11px] text-neutral-400 dark:text-neutral-500 mt-0.5">mixed pattern</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- subject selector (dynamic) -->
+        <div id="aiSectionWrapper" class="space-y-1.5 transition-all duration-200">
+          <label class="flex items-center gap-1.5 text-xs font-medium text-neutral-500 dark:text-neutral-400 tracking-wide uppercase">
+            <span class="text-base">📘</span> Subject
+          </label>
+          <select id="aiSection" class="w-full px-4 py-3 rounded-2xl border border-neutral-200 dark:border-neutral-700/80 bg-white/80 dark:bg-neutral-800/50 text-neutral-800 dark:text-neutral-200 text-sm font-medium focus:border-indigo-300 dark:focus:border-indigo-600 transition shadow-sm"></select>
+        </div>
+
+        <!-- generate button – minimal, but with subtle gradient on hover -->
+        <button onclick="generateAndStartTest()" class="group w-full mt-3 relative inline-flex items-center justify-center px-6 py-3.5 rounded-2xl bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 font-medium text-base shadow-sm hover:shadow-md hover:scale-[1.01] active:scale-[0.99] transition-all duration-200 overflow-hidden">
+          <span class="absolute inset-0 w-full h-full bg-gradient-to-r from-indigo-400/0 via-indigo-400/10 to-indigo-400/0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 -skew-x-12"></span>
+          <span class="relative flex items-center gap-2">
+            generate practice <span class="text-lg opacity-70 group-hover:translate-x-1 transition-transform duration-200">→</span>
+          </span>
+        </button>
+      </div>
+
+      <!-- loading / constructing exam section (hidden initially) -->
+      <div id="aiLoadingSection" class="p-8 flex flex-col items-center justify-center hidden min-h-[400px] bg-white/50 dark:bg-neutral-900/40 backdrop-blur-sm">
+        
+        <!-- minimal spinner: two subtle rings -->
+        <div class="relative w-24 h-24 mb-6 flex items-center justify-center">
+          <div class="absolute inset-0 rounded-full border-[1.5px] border-indigo-200 dark:border-indigo-900/60 border-t-indigo-500 dark:border-t-indigo-400 animate-spin duration-[1.4s]"></div>
+          <div class="absolute inset-3 rounded-full border-[1.5px] border-purple-200/50 dark:border-purple-900/40 border-b-purple-500 dark:border-b-purple-400 animate-spin duration-[2s] reverse"></div>
+          <span class="text-3xl">🧠</span>
+        </div>
+
+        <h3 class="text-xl font-display font-medium text-neutral-800 dark:text-neutral-100">assembling test</h3>
+        <p class="text-sm text-neutral-400 dark:text-neutral-500 mb-8">quietly reasoning · just a moment</p>
+
+        <!-- minimalist terminal style (very light) -->
+        <div class="w-full bg-neutral-100 dark:bg-neutral-800/60 rounded-2xl p-4 border border-neutral-200/60 dark:border-neutral-700/50 font-mono text-xs">
+          <div class="flex gap-1.5 mb-3">
+            <div class="w-2 h-2 rounded-full bg-neutral-400/30"></div>
+            <div class="w-2 h-2 rounded-full bg-neutral-400/30"></div>
+            <div class="w-2 h-2 rounded-full bg-neutral-400/30"></div>
+          </div>
+          <div class="text-neutral-500 dark:text-neutral-400 space-y-1 h-[68px] text-[11px] leading-relaxed">
+            <p>> session initiated</p>
+            <p>> calling llama-3 (groq)</p>
+            <p id="termStatus" class="text-indigo-600 dark:text-indigo-400 font-medium">> <span class="animate-pulse">_</span></p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <!-- tiny note -->
+    <p class="text-[10px] text-neutral-400 dark:text-neutral-600 text-center mt-6 tracking-wide">adaptive engine · placement patterns</p>
+  </div>
+
+  <script>
+    // --- config ---
+    const GROQ_API_KEY = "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";  // (placeholder - your key)
+
+    const companySections = {
+      "TCS": ["Foundation Aptitude", "Advanced Quant", "Advanced Reasoning", "Coding"],
+      "Wipro": ["Aptitude (Mixed)", "Written Communication", "Coding"],
+      "Infosys": ["Data Structures", "Algorithms", "System Design"],
+      "Accenture": ["Cognitive", "Technical", "Coding", "Communication"]
+    };
+
+    window.onload = () => {
+      if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      }
+      updateAISectionDropdown();
+      toggleAISection(); // set correct visibility for section dropdown
+    };
+
+    function toggleAISection() {
+      const isFullMock = document.querySelector('input[name="aiTestType"]:checked')?.value === 'fullmock';
+      const wrapper = document.getElementById('aiSectionWrapper');
+      if (!wrapper) return;
+      if (isFullMock) {
+        wrapper.style.opacity = '0';
+        wrapper.style.transform = 'translateY(-6px)';
+        wrapper.style.pointerEvents = 'none';
+        setTimeout(() => wrapper.style.display = 'none', 200);
+      } else {
+        wrapper.style.display = 'block';
+        wrapper.style.pointerEvents = 'auto';
+        setTimeout(() => {
+          wrapper.style.opacity = '1';
+          wrapper.style.transform = 'translateY(0)';
+        }, 10);
+      }
+    }
+
+    function updateAISectionDropdown() {
+      const company = document.getElementById('aiCompany').value;
+      const sectionDropdown = document.getElementById('aiSection');
+      if (!sectionDropdown) return;
+      sectionDropdown.innerHTML = '';
+      companySections[company].forEach(section => {
+        const option = document.createElement('option');
+        option.value = section;
+        option.textContent = section;
+        sectionDropdown.appendChild(option);
+      });
+    }
+
+    function updateTerminal(text) {
+      const term = document.getElementById('termStatus');
+      if (term) term.innerHTML = `> ${text} <span class="animate-pulse">_</span>`;
+    }
+
+    async function generateAndStartTest() {
+      const company = document.getElementById('aiCompany').value;
+      const type = document.querySelector('input[name="aiTestType"]:checked').value;
+      const section = type === 'fullmock' ? 'Full Length' : document.getElementById('aiSection').value;
+      const title = `ai · ${company} · ${type === 'fullmock' ? 'mock' : section}`;
+      const time = type === 'fullmock' ? 60 : 30;
+
+      // swap UI
+      document.getElementById('aiConfigSection').classList.add('hidden');
+      document.getElementById('aiLoadingSection').classList.remove('hidden');
+
+      try {
+        let allGeneratedQuestions = [];
+        updateTerminal("calling groq (llama-3.3) ...");
+
+        let promptText = "";
+        if (type === 'fullmock') {
+          let mix = "";
+          if (company === 'TCS') mix = "5 Numerical, 5 Logical, 5 Verbal, 3 Coding";
+          else if (company === 'Wipro') mix = "7 Aptitude, 7 Logical, 2 Coding";
+          else if (company === 'Infosys') mix = "6 DS, 6 Algorithms, 4 System Design";
+          else mix = "6 Cognitive, 6 Technical, 4 Coding";
+
+          promptText = `Generate exactly 18 multiple-choice questions for ${company} placement. Mix: ${mix}. Return ONLY a JSON array: [{"subject": str, "text": str, "options": [4], "correct": 0, "difficulty": "Hard"}]. No other text.`;
+        } else {
+          promptText = `Generate exactly 15 hard multiple-choice questions for ${company} placement, subject: ${section}. Return ONLY JSON array: [{"subject": "${section}", "text": str, "options": [4], "correct": 0, "difficulty": "Hard"}]. No other text.`;
+        }
+
+        // artificial delay for smoother UX (but keep it)
+        setTimeout(() => updateTerminal("parsing intent · generating items"), 600);
+
+        const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          headers: { "Authorization": `Bearer ${GROQ_API_KEY}`, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            messages: [{ role: "user", content: promptText }],
+            model: "llama-3.3-70b-versatile",
+            temperature: 0.7,
+            max_tokens: 3500
+          })
+        });
+
+        const data = await response.json();
+        if (data.error) throw new Error(data.error.message);
+
+        updateTerminal("decrypting payload · cleaning");
+        const content = data.choices[0].message.content;
+        const jsonMatch = content.match(/\[[\s\S]*\]/);
+        if (!jsonMatch) throw new Error("Invalid response format");
+        allGeneratedQuestions = JSON.parse(jsonMatch[0]);
+
+        if (!allGeneratedQuestions.length) throw new Error("empty array");
+
+        updateTerminal("storing securely · building session");
+
+        // generate unique test ID
+        const testId = 'test_ai_' + Date.now();
+
+        const newTest = {
+          id: testId,
+          type: type,
+          company: company,
+          section: section,
+          title: title,
+          time: time,
+          level: "Advanced",
+          createdAt: new Date().toISOString()
+        };
+
+        let testsDB = JSON.parse(localStorage.getItem('mockTestsDB')) || [];
+        testsDB.push(newTest);
+        localStorage.setItem('mockTestsDB', JSON.stringify(testsDB));
+
+        let questionsDB = JSON.parse(localStorage.getItem('customQuestions')) || [];
+        allGeneratedQuestions.forEach((q, idx) => {
+          questionsDB.push({
+            id: Date.now() + idx,
+            testId: testId,
+            company: company,
+            subject: q.subject || section,
+            text: q.text,
+            options: q.options,
+            correct: q.correct,
+            level: q.difficulty || "Hard"
+          });
+        });
+        localStorage.setItem('customQuestions', JSON.stringify(questionsDB));
+
+        // set current test context
+        localStorage.setItem("currentTestId", testId);
+        localStorage.setItem("currentTestTime", time);
+        localStorage.setItem("currentTestTitle", title);
+        localStorage.setItem("currentCompany", company);
+        localStorage.setItem("currentSection", section);
+
+        updateTerminal("ready · redirecting");
+
+        setTimeout(() => {
+          window.location.href = "instructions.html";
+        }, 700);
+
+      } catch (error) {
+        console.error('AI error:', error);
+        updateTerminal("⚠️ error — resetting");
+        setTimeout(() => {
+          alert("Quiet moment: generation failed. Please try again.");
+          window.location.href = "index.html";
+        }, 1000);
+      }
+    }
+  </script>
+</body>
+</html>

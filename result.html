@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>assessment results · aptitude portal</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..800&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    if (!localStorage.getItem("username")) {
+      window.location.href = "login.html";
+    }
+  </script>
+
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: { 
+          fontFamily: { sans: ["Inter", "sans-serif"] },
+          colors: {
+            deep: { 950: '#0B0B12', 900: '#13131C', 800: '#1E1E2A' }
+          }
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Smooth entrance animations */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.6s cubic-bezier(0.2, 0.9, 0.3, 1), transform 0.6s cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+    .fade-up.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Scale animation for stats */
+    .stat-card {
+      transition: all 0.3s ease;
+    }
+    .stat-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    }
+
+    /* Progress ring styles */
+    .progress-ring {
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+
+    /* Subtle Animated Background Grid */
+    .bg-grid-pattern {
+      background-image: radial-gradient(rgba(148, 163, 184, 0.15) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+
+    .dark body { background-color: #0B0B12; }
+    .dark .bg-white { background-color: #16161F !important; }
+    .dark .border-slate-200 { border-color: #2A2A37 !important; }
+
+    /* Review section scrollbar */
+    .review-scrollbar::-webkit-scrollbar { width: 6px; }
+    .review-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+    .dark .review-scrollbar::-webkit-scrollbar-thumb { background: #2A2A37; }
+  </style>
+</head>
+
+<body class="bg-soft-50 dark:bg-[#0B0B12] text-slate-900 dark:text-slate-200 min-h-screen flex flex-col font-sans transition-colors duration-300 relative overflow-x-hidden antialiased">
+  
+  <!-- Background elements -->
+  <div class="absolute inset-0 z-[-1] bg-grid-pattern [mask-image:linear-gradient(to_bottom,white,transparent)] dark:[mask-image:linear-gradient(to_bottom,black,transparent)] pointer-events-none"></div>
+  <div class="fixed top-20 -left-20 w-80 h-80 bg-blue-200/30 dark:bg-blue-800/20 rounded-full blur-[120px] z-[-1]"></div>
+  <div class="fixed bottom-20 -right-20 w-96 h-96 bg-indigo-200/30 dark:bg-indigo-800/20 rounded-full blur-[140px] z-[-1]"></div>
+
+  <!-- Navigation -->
+  <nav class="sticky top-4 z-50 max-w-7xl mx-auto w-[calc(100%-2.5rem)] px-5 py-3 rounded-2xl bg-white/70 dark:bg-[#16161F]/80 backdrop-blur-xl border border-white/30 dark:border-[#2A2A37]/80 shadow-sm">
+    <div class="flex justify-between items-center">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="window.location.href='index.html'">
+        <span class="text-xl font-semibold tracking-tight">
+          <span class="bg-gradient-to-r from-blue-600 to-indigo-500 bg-clip-text text-transparent">aptitude</span>
+          <span class="text-slate-500 dark:text-slate-500 font-light mx-1">/</span>
+          <span class="text-sm font-medium text-slate-500 dark:text-slate-400">results</span>
+        </span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="text-sm text-slate-400 dark:text-[#6B6B80] hidden sm:block">👋 <span id="usernameDisplay">Guest</span></span>
+      </div>
+    </div>
+  </nav>
+
+  <main class="flex-grow max-w-7xl mx-auto w-full px-4 sm:px-6 py-8">
+    
+    <!-- Main Result Card -->
+    <div class="fade-up delay-100 w-full">
+      <div class="bg-white/60 dark:bg-[#16161F]/70 backdrop-blur-sm border border-slate-200/60 dark:border-[#2A2A37]/80 rounded-3xl shadow-xl relative overflow-hidden">
+        
+        <!-- Top gradient bar -->
+        <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500"></div>
+
+        <div class="p-6 md:p-8">
+          
+          <!-- Header with icon and title -->
+          <div class="flex flex-col md:flex-row items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-200/60 dark:border-[#2A2A37]/80">
+            <div class="flex items-center gap-4">
+              <div class="w-16 h-16 bg-blue-50 dark:bg-blue-900/20 rounded-2xl flex items-center justify-center text-4xl border-2 border-blue-100 dark:border-blue-800/30 shadow-sm">
+                🏆
+              </div>
+              <div>
+                <span class="text-xs uppercase tracking-[0.3em] font-semibold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20 px-3 py-1 rounded-full">assessment complete</span>
+                <h1 id="completedTestTitle" class="text-2xl md:text-3xl font-semibold tracking-tight text-slate-800 dark:text-white mt-2">
+                  Practice Assessment
+                </h1>
+              </div>
+            </div>
+            
+            <!-- Score badge -->
+            <div class="flex items-center gap-3 bg-slate-100 dark:bg-slate-800/50 px-5 py-3 rounded-2xl border border-slate-200 dark:border-[#2A2A37]">
+              <span class="text-3xl">📊</span>
+              <div class="text-right">
+                <span class="text-xs text-slate-500 dark:text-[#8A8A9E] uppercase tracking-wider">Final Score</span>
+                <div class="text-3xl font-bold">
+                  <span id="val-percent-big" class="text-blue-600 dark:text-blue-400">0</span><span class="text-blue-600 dark:text-blue-400">%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Performance message with icon -->
+          <div id="feedbackContainer" class="mb-8 p-5 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/10 dark:to-indigo-900/10 rounded-2xl border border-blue-100 dark:border-blue-800/30 flex items-center gap-4">
+            <div id="feedbackIcon" class="text-4xl">🎯</div>
+            <div>
+              <p id="feedbackMessage" class="text-lg font-medium text-slate-700 dark:text-slate-300">
+                Calculating your performance...
+              </p>
+              <p class="text-sm text-slate-500 dark:text-[#8A8A9E] mt-1">Based on your answers, here's how you performed</p>
+            </div>
+          </div>
+
+          <!-- Stats Grid -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+            
+            <!-- Total Questions -->
+            <div class="stat-card bg-white dark:bg-[#1E1E2A] border border-slate-200/60 dark:border-[#2A2A37]/80 rounded-2xl p-6 text-center">
+              <div class="text-3xl mb-2 text-blue-600 dark:text-blue-400">📋</div>
+              <h2 id="val-total" class="text-3xl md:text-4xl font-bold text-slate-800 dark:text-white mb-1">0</h2>
+              <p class="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-[#8A8A9E]">Total Questions</p>
+            </div>
+
+            <!-- Attempted Questions -->
+            <div class="stat-card bg-white dark:bg-[#1E1E2A] border border-slate-200/60 dark:border-[#2A2A37]/80 rounded-2xl p-6 text-center">
+              <div class="text-3xl mb-2 text-amber-600 dark:text-amber-400">✏️</div>
+              <h2 id="val-attempted" class="text-3xl md:text-4xl font-bold text-amber-600 dark:text-amber-400 mb-1">0</h2>
+              <p class="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-[#8A8A9E]">Attempted</p>
+            </div>
+
+            <!-- Correct Answers -->
+            <div class="stat-card bg-white dark:bg-[#1E1E2A] border border-slate-200/60 dark:border-[#2A2A37]/80 rounded-2xl p-6 text-center">
+              <div class="text-3xl mb-2 text-emerald-600 dark:text-emerald-400">✅</div>
+              <h2 id="val-correct" class="text-3xl md:text-4xl font-bold text-emerald-600 dark:text-emerald-400 mb-1">0</h2>
+              <p class="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-[#8A8A9E]">Correct</p>
+            </div>
+
+            <!-- Wrong Answers -->
+            <div class="stat-card bg-white dark:bg-[#1E1E2A] border border-slate-200/60 dark:border-[#2A2A37]/80 rounded-2xl p-6 text-center">
+              <div class="text-3xl mb-2 text-rose-600 dark:text-rose-400">❌</div>
+              <h2 id="val-wrong" class="text-3xl md:text-4xl font-bold text-rose-600 dark:text-rose-400 mb-1">0</h2>
+              <p class="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-[#8A8A9E]">Incorrect</p>
+            </div>
+          </div>
+
+          <!-- Performance Analysis Section -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+            
+            <!-- Score Circle -->
+            <div class="bg-white dark:bg-[#1E1E2A] border border-slate-200/60 dark:border-[#2A2A37]/80 rounded-2xl p-6 flex flex-col items-center">
+              <h3 class="text-sm font-medium text-slate-500 dark:text-[#8A8A9E] uppercase tracking-wider mb-4">Performance Score</h3>
+              <div class="relative w-36 h-36 mb-3">
+                <!-- SVG Circle Progress -->
+                <svg class="w-full h-full" viewBox="0 0 100 100">
+                  <!-- Background circle -->
+                  <circle
+                    cx="50"
+                    cy="50"
+                    r="45"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="8"
+                    class="text-slate-200 dark:text-slate-700"
+                  />
+                  <!-- Progress circle -->
+                  <circle
+                    id="progressCircle"
+                    cx="50"
+                    cy="50"
+                    r="45"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="8"
+                    stroke-linecap="round"
+                    stroke-dasharray="283"
+                    stroke-dashoffset="283"
+                    class="text-blue-600 dark:text-blue-400 transition-all duration-1000"
+                    style="transform: rotate(-90deg); transform-origin: 50% 50%;"
+                  />
+                </svg>
+                <div class="absolute inset-0 flex items-center justify-center">
+                  <span class="text-2xl font-bold text-slate-800 dark:text-white"><span id="val-percent">0</span>%</span>
+                </div>
+              </div>
+              <p class="text-xs text-center text-slate-500 dark:text-[#8A8A9E]">Overall Score</p>
+            </div>
+
+            <!-- Performance Metrics -->
+            <div class="bg-white dark:bg-[#1E1E2A] border border-slate-200/60 dark:border-[#2A2A37]/80 rounded-2xl p-6 lg:col-span-2">
+              <h3 class="text-sm font-medium text-slate-500 dark:text-[#8A8A9E] uppercase tracking-wider mb-4">Detailed Analysis</h3>
+              
+              <div class="space-y-4">
+                <!-- Attempted bar -->
+                <div>
+                  <div class="flex justify-between text-sm mb-1">
+                    <span class="text-slate-600 dark:text-slate-400">Attempted</span>
+                    <span class="font-medium text-amber-600 dark:text-amber-400"><span id="val-attempted-bar">0</span>/<span id="val-total-bar">0</span></span>
+                  </div>
+                  <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                    <div id="attemptedBar" class="h-full bg-amber-500 rounded-full transition-all duration-1000" style="width: 0%"></div>
+                  </div>
+                </div>
+
+                <!-- Correct bar -->
+                <div>
+                  <div class="flex justify-between text-sm mb-1">
+                    <span class="text-slate-600 dark:text-slate-400">Correct</span>
+                    <span class="font-medium text-emerald-600 dark:text-emerald-400"><span id="val-correct-bar">0</span>/<span id="val-total-bar2">0</span></span>
+                  </div>
+                  <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                    <div id="correctBar" class="h-full bg-emerald-500 rounded-full transition-all duration-1000" style="width: 0%"></div>
+                  </div>
+                </div>
+                
+                <!-- Incorrect bar -->
+                <div>
+                  <div class="flex justify-between text-sm mb-1">
+                    <span class="text-slate-600 dark:text-slate-400">Incorrect</span>
+                    <span class="font-medium text-rose-600 dark:text-rose-400"><span id="val-wrong-bar">0</span>/<span id="val-total-bar3">0</span></span>
+                  </div>
+                  <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                    <div id="wrongBar" class="h-full bg-rose-500 rounded-full transition-all duration-1000" style="width: 0%"></div>
+                  </div>
+                </div>
+
+                <!-- Performance meter -->
+                <div class="mt-4 pt-4 border-t border-slate-200/60 dark:border-[#2A2A37]/80">
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="text-sm text-slate-600 dark:text-slate-400">Performance Level</span>
+                    <span id="performanceLevel" class="text-sm font-semibold px-3 py-1 rounded-full">-</span>
+                  </div>
+                  <div class="w-full h-2 bg-gradient-to-r from-rose-500 via-amber-500 to-emerald-500 rounded-full"></div>
+                  <div class="flex justify-between text-xs text-slate-500 dark:text-[#8A8A9E] mt-1">
+                    <span>Needs Practice</span>
+                    <span>Good</span>
+                    <span>Excellent</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Review Questions Section -->
+          <div class="mb-8">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-lg font-semibold flex items-center gap-2">
+                <span class="w-7 h-7 bg-blue-100 dark:bg-blue-900/30 rounded-lg flex items-center justify-center text-blue-600 dark:text-blue-400">📝</span>
+                Question Review
+              </h3>
+              <div class="flex gap-2">
+                <button onclick="filterReview('all')" id="filter-all" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-blue-600 text-white">All</button>
+                <button onclick="filterReview('correct')" id="filter-correct" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-600 transition-all">Correct</button>
+                <button onclick="filterReview('wrong')" id="filter-wrong" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-600 transition-all">Wrong</button>
+                <button onclick="filterReview('unattempted')" id="filter-unattempted" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-600 transition-all">Unattempted</button>
+              </div>
+            </div>
+
+            <div id="reviewContainer" class="bg-white dark:bg-[#1E1E2A] border border-slate-200/60 dark:border-[#2A2A37]/80 rounded-2xl p-4 max-h-[400px] overflow-y-auto review-scrollbar">
+              <!-- Review questions will be loaded here -->
+              <div class="text-center py-8 text-slate-500 dark:text-[#8A8A9E]">
+                Loading review questions...
+              </div>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex flex-col sm:flex-row justify-center items-center gap-4 pt-6 border-t border-slate-200/60 dark:border-[#2A2A37]/80">
+            <button
+              onclick="goToCompanyPage()"
+              class="w-full sm:w-auto px-8 py-3.5 rounded-xl border-2 border-slate-200 dark:border-[#2A2A37] text-slate-600 dark:text-slate-400 font-medium hover:bg-slate-50 dark:hover:bg-[#262633] hover:border-slate-300 dark:hover:border-[#40404F] transition-all active:scale-95 text-sm flex items-center justify-center gap-2 group"
+            >
+              <span class="group-hover:-translate-x-1 transition-transform">←</span>
+              <span>Back to Practice</span>
+            </button>
+            
+            <button
+              onclick="window.location.href = 'test-select.html'"
+              class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-medium shadow-md hover:shadow-lg transition-all active:scale-95 text-sm flex items-center justify-center gap-2 group"
+            >
+              <span>Try Another Test</span>
+              <span class="group-hover:translate-x-1 transition-transform">↻</span>
+            </button>
+          </div>
+
+          <!-- Motivational quote -->
+          <p class="text-center text-xs text-slate-400 dark:text-[#6B6B80] mt-6 italic">
+            "Success is the sum of small efforts, repeated day in and day out."
+          </p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // Global variables for review
+    let questions = [];
+    let userAnswers = [];
+    let currentFilter = 'all';
+
+    window.addEventListener("DOMContentLoaded", () => {
+      // Dark mode setup
+      if (
+        localStorage.theme === "dark" ||
+        (!("theme" in localStorage) &&
+          window.matchMedia("(prefers-color-scheme: dark)").matches)
+      ) {
+        document.documentElement.classList.add("dark");
+      } else {
+        document.documentElement.classList.remove("dark");
+      }
+
+      // Username Display
+      const username = localStorage.getItem("username");
+      if (username) {
+        document.getElementById("usernameDisplay").innerText = username;
+      }
+
+      // Load test results
+      loadTestResults();
+
+      // Trigger entrance animation
+      setTimeout(() => {
+        document.querySelector(".fade-up").classList.add("visible");
+      }, 50);
+    });
+
+    function loadTestResults() {
+      // Get test results from localStorage
+      const total = parseInt(localStorage.getItem("totalQs")) || 0;
+      const correct = parseInt(localStorage.getItem("lastScore")) || 0;
+      const testTitle = localStorage.getItem("lastTestTitle") || "Practice Assessment";
+      const testId = localStorage.getItem("currentTestId");
+
+      // Load questions from database
+      const allQuestions = JSON.parse(localStorage.getItem("customQuestions")) || [];
+      questions = allQuestions.filter(q => q.testId === testId);
+      
+      // IMPORTANT FIX: Load user answers from the correct session storage key
+      const savedAnswers = sessionStorage.getItem(`quiz_answers_${testId}`);
+      if (savedAnswers) {
+        userAnswers = JSON.parse(savedAnswers);
+        console.log("Loaded answers:", userAnswers); // Debug log
+      } else {
+        // If no saved answers, try to reconstruct from score (fallback)
+        userAnswers = new Array(questions.length).fill(null);
+        console.log("No saved answers found, using empty array");
+      }
+
+      // Calculate statistics
+      const attempted = userAnswers.filter(a => a !== null).length;
+      
+      // Recalculate correct count from actual answers to ensure accuracy
+      let actualCorrect = 0;
+      userAnswers.forEach((answer, index) => {
+        if (answer !== null && questions[index] && answer === questions[index].correct) {
+          actualCorrect++;
+        }
+      });
+      
+      // Use actualCorrect if available, otherwise fallback to localStorage value
+      const finalCorrect = actualCorrect > 0 ? actualCorrect : correct;
+      const wrong = attempted - finalCorrect;
+      const percent = total > 0 ? Math.round((finalCorrect / total) * 100) : 0;
+      const accuracy = attempted > 0 ? Math.round((finalCorrect / attempted) * 100) : 0;
+
+      console.log("Stats:", { total, attempted, correct: finalCorrect, wrong, percent }); // Debug log
+
+      // Update UI with statistics
+      document.getElementById("completedTestTitle").innerText = testTitle;
+      document.getElementById("val-total").innerText = total;
+      document.getElementById("val-attempted").innerText = attempted;
+      document.getElementById("val-correct").innerText = finalCorrect;
+      document.getElementById("val-wrong").innerText = wrong;
+      document.getElementById("val-percent").innerText = percent;
+      document.getElementById("val-percent-big").innerText = percent;
+
+      // Update bar values
+      document.getElementById("val-attempted-bar").innerText = attempted;
+      document.getElementById("val-correct-bar").innerText = finalCorrect;
+      document.getElementById("val-wrong-bar").innerText = wrong;
+      document.getElementById("val-total-bar").innerText = total;
+      document.getElementById("val-total-bar2").innerText = total;
+      document.getElementById("val-total-bar3").innerText = total;
+
+      // Update progress bars
+      if (total > 0) {
+        document.getElementById("attemptedBar").style.width = `${(attempted / total) * 100}%`;
+        document.getElementById("correctBar").style.width = `${(finalCorrect / total) * 100}%`;
+        document.getElementById("wrongBar").style.width = `${(wrong / total) * 100}%`;
+        
+        // Update SVG circle
+        const circle = document.getElementById("progressCircle");
+        const circumference = 2 * Math.PI * 45;
+        const offset = circumference - (percent / 100) * circumference;
+        circle.style.strokeDasharray = `${circumference}`;
+        circle.style.strokeDashoffset = offset;
+      }
+
+      // Set feedback message
+      setFeedbackMessage(percent, attempted, total);
+      
+      // Render review questions
+      renderReviewQuestions();
+    }
+
+    function setFeedbackMessage(percent, attempted, total) {
+      const feedbackMsg = document.getElementById("feedbackMessage");
+      const feedbackIcon = document.getElementById("feedbackIcon");
+      const performanceLevel = document.getElementById("performanceLevel");
+
+      if (total > 0) {
+        if (attempted === 0) {
+          feedbackMsg.innerText = "You didn't attempt any questions. Give it a try!";
+          feedbackIcon.innerText = "📭";
+          performanceLevel.innerText = "No Attempts";
+          performanceLevel.className = "text-sm font-semibold px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400";
+        } else if (percent >= 80) {
+          feedbackMsg.innerText = "Outstanding performance! You're well-prepared for the placement exam.";
+          feedbackIcon.innerText = "🏆";
+          performanceLevel.innerText = "Excellent";
+          performanceLevel.className = "text-sm font-semibold px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300";
+        } else if (percent >= 60) {
+          feedbackMsg.innerText = "Good effort! With a bit more practice, you'll master this section.";
+          feedbackIcon.innerText = "📈";
+          performanceLevel.innerText = "Good";
+          performanceLevel.className = "text-sm font-semibold px-3 py-1 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300";
+        } else if (percent >= 40) {
+          feedbackMsg.innerText = "Fair attempt! Keep practicing to improve your score.";
+          feedbackIcon.innerText = "📊";
+          performanceLevel.innerText = "Fair";
+          performanceLevel.className = "text-sm font-semibold px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300";
+        } else {
+          feedbackMsg.innerText = "Keep practicing! Review the core concepts and try again.";
+          feedbackIcon.innerText = "🎯";
+          performanceLevel.innerText = "Needs Practice";
+          performanceLevel.className = "text-sm font-semibold px-3 py-1 rounded-full bg-rose-100 dark:bg-rose-900/30 text-rose-700 dark:text-rose-300";
+        }
+      }
+    }
+
+    function renderReviewQuestions() {
+      const container = document.getElementById("reviewContainer");
+      
+      if (questions.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-8">
+            <div class="text-5xl mb-3 opacity-40">📭</div>
+            <p class="text-slate-500 dark:text-[#8A8A9E]">No questions to review</p>
+          </div>
+        `;
+        return;
+      }
+
+      // Filter questions based on current filter
+      let filteredQuestions = [];
+      
+      questions.forEach((q, index) => {
+        const userAnswer = userAnswers[index];
+        const isCorrect = userAnswer === q.correct;
+        
+        if (currentFilter === 'all') {
+          filteredQuestions.push({ q, index, userAnswer, isCorrect });
+        } else if (currentFilter === 'correct' && userAnswer !== null && isCorrect) {
+          filteredQuestions.push({ q, index, userAnswer, isCorrect });
+        } else if (currentFilter === 'wrong' && userAnswer !== null && !isCorrect) {
+          filteredQuestions.push({ q, index, userAnswer, isCorrect });
+        } else if (currentFilter === 'unattempted' && userAnswer === null) {
+          filteredQuestions.push({ q, index, userAnswer, isCorrect });
+        }
+      });
+
+      if (filteredQuestions.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-8">
+            <div class="text-5xl mb-3 opacity-40">🔍</div>
+            <p class="text-slate-500 dark:text-[#8A8A9E]">No ${currentFilter} questions found</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filteredQuestions.map(({ q, index, userAnswer, isCorrect }) => {
+        const status = userAnswer === null ? 'unattempted' : (isCorrect ? 'correct' : 'wrong');
+        
+        const statusColors = {
+          'correct': 'border-emerald-200 dark:border-emerald-900/30 bg-emerald-50 dark:bg-emerald-900/10',
+          'wrong': 'border-rose-200 dark:border-rose-900/30 bg-rose-50 dark:bg-rose-900/10',
+          'unattempted': 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/30'
+        };
+
+        const statusIcons = {
+          'correct': '✅',
+          'wrong': '❌',
+          'unattempted': '⏺️'
+        };
+
+        return `
+          <div class="mb-4 p-4 rounded-xl border ${statusColors[status]} last:mb-0">
+            <div class="flex items-start justify-between mb-2">
+              <span class="text-xs font-medium px-2 py-1 rounded-full ${status === 'correct' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300' : status === 'wrong' ? 'bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-300' : 'bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-400'}">
+                ${statusIcons[status]} ${status.charAt(0).toUpperCase() + status.slice(1)}
+              </span>
+              <span class="text-xs text-slate-400">Q${index + 1}</span>
+            </div>
+            <p class="text-sm font-medium text-slate-800 dark:text-slate-200 mb-3">${q.text}</p>
+            <div class="space-y-2">
+              ${q.options.map((opt, optIdx) => {
+                const isUserAnswer = userAnswer === optIdx;
+                const isCorrectAnswer = q.correct === optIdx;
+                
+                let optionClass = "p-2 rounded-lg text-sm border ";
+                if (isCorrectAnswer) {
+                  optionClass += "border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300";
+                } else if (isUserAnswer && !isCorrectAnswer) {
+                  optionClass += "border-rose-300 dark:border-rose-700 bg-rose-50 dark:bg-rose-900/20 text-rose-700 dark:text-rose-300";
+                } else {
+                  optionClass += "border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400";
+                }
+                
+                return `
+                  <div class="${optionClass} flex items-center gap-2">
+                    <span class="w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold ${isCorrectAnswer ? 'bg-emerald-500 text-white' : isUserAnswer ? 'bg-rose-500 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-400'}">
+                      ${String.fromCharCode(65 + optIdx)}
+                    </span>
+                    <span class="flex-grow">${opt}</span>
+                    ${isCorrectAnswer ? '<span class="text-emerald-500">✓</span>' : ''}
+                    ${isUserAnswer && !isCorrectAnswer ? '<span class="text-rose-500">✗</span>' : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+            ${status === 'unattempted' ? '<p class="text-xs text-amber-600 dark:text-amber-400 mt-2">You did not attempt this question</p>' : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function filterReview(filter) {
+      currentFilter = filter;
+      
+      // Update filter buttons
+      document.getElementById('filter-all').className = "px-3 py-1.5 rounded-lg text-xs font-medium " + (filter === 'all' ? 'bg-blue-600 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-600');
+      document.getElementById('filter-correct').className = "px-3 py-1.5 rounded-lg text-xs font-medium " + (filter === 'correct' ? 'bg-blue-600 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-600');
+      document.getElementById('filter-wrong').className = "px-3 py-1.5 rounded-lg text-xs font-medium " + (filter === 'wrong' ? 'bg-blue-600 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-600');
+      document.getElementById('filter-unattempted').className = "px-3 py-1.5 rounded-lg text-xs font-medium " + (filter === 'unattempted' ? 'bg-blue-600 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-600');
+      
+      renderReviewQuestions();
+    }
+
+    function goToCompanyPage() {
+      const testId = localStorage.getItem("currentTestId");
+      const tests = JSON.parse(localStorage.getItem("mockTestsDB")) || [];
+      const test = tests.find(t => t.id === testId);
+      
+      const companyPages = {
+        'TCS': 'tcs.html',
+        'Wipro': 'wipro.html',
+        'Infosys': 'infosys.html',
+        'Accenture': 'accenture.html'
+      };
+      
+      if (test && test.company && companyPages[test.company]) {
+        window.location.href = companyPages[test.company];
+      } else {
+        window.location.href = 'test-select.html';
+      }
+    }
+  </script>
+</body>
+</html>

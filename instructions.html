@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>instructions · aptitude portal</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..800&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <script>
+    if (!localStorage.getItem("username")) {
+      window.location.href = "login.html";
+    }
+
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { 
+        extend: { 
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            deep: { 950: '#0B0B12', 900: '#13131C', 800: '#1E1E2A' }
+          }
+        } 
+      }
+    }
+  </script>
+
+  <style>
+    .fade-up {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.6s cubic-bezier(0.2, 0.9, 0.3, 1), transform 0.6s cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+    .fade-up.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .bg-grid-pattern {
+      background-image: radial-gradient(rgba(148, 163, 184, 0.15) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+
+    .dark body { background-color: #0B0B12; }
+    .dark .bg-white { background-color: #16161F !important; }
+    .dark .border-slate-200 { border-color: #2A2A37 !important; }
+    .dark .text-slate-500 { color: #8A8A9E !important; }
+
+    /* Instruction card hover effect */
+    .instruction-item {
+      transition: all 0.2s ease;
+    }
+    .instruction-item:hover {
+      transform: translateX(4px);
+    }
+
+    /* FIXED: Allow scrolling */
+    body {
+      overflow-y: auto; /* Allow vertical scrolling */
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      /* Removed align-items: center and justify-content: center */
+    }
+
+    /* Center the card but allow scrolling */
+    .main-container {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+  </style>
+</head>
+
+<body class="bg-soft-50 dark:bg-[#0B0B12] text-slate-900 dark:text-slate-200 font-sans antialiased relative overflow-x-hidden">
+  <!-- Background elements - moved outside to not interfere with scrolling -->
+  <div class="fixed inset-0 z-[-1] bg-grid-pattern [mask-image:linear-gradient(to_bottom,white,transparent)] dark:[mask-image:linear-gradient(to_bottom,black,transparent)] pointer-events-none"></div>
+  
+  <!-- Dynamic gradient orbs based on company - fixed positioning so they stay in background -->
+  <div id="orb1" class="fixed top-20 -left-20 w-80 h-80 bg-blue-200/30 dark:bg-blue-800/20 rounded-full blur-[120px] z-[-1]"></div>
+  <div id="orb2" class="fixed bottom-20 -right-20 w-96 h-96 bg-purple-200/30 dark:bg-purple-800/20 rounded-full blur-[140px] z-[-1]"></div>
+
+  <!-- Main container that centers content and allows scrolling -->
+  <div class="main-container">
+    <!-- Main Card -->
+    <div class="fade-up w-full max-w-3xl bg-white/60 dark:bg-[#16161F]/70 backdrop-blur-sm border border-slate-200/60 dark:border-[#2A2A37]/80 rounded-3xl shadow-xl relative overflow-hidden z-10">
+      
+      <!-- Dynamic company color strip -->
+      <div id="companyStrip" class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-blue-600 to-indigo-500"></div>
+
+      <div class="p-8 sm:p-10">
+        
+        <!-- Header with company logo and breadcrumb -->
+        <div class="flex items-start justify-between mb-6">
+          <div class="flex items-center gap-4">
+            <div id="companyIcon" class="w-16 h-16 bg-blue-50 dark:bg-blue-900/20 rounded-2xl flex items-center justify-center text-4xl border-2 border-blue-100 dark:border-blue-800/30 shadow-sm">
+              🏢
+            </div>
+            <div>
+              <div class="flex items-center gap-2 mb-1">
+                <span id="companyBadge" class="text-xs font-medium px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300">
+                  Loading...
+                </span>
+                <span class="text-xs text-slate-400 dark:text-[#6B6B80]">•</span>
+                <span id="testId" class="text-xs text-slate-400 dark:text-[#6B6B80] font-mono"></span>
+              </div>
+              <h1 id="testTitle" class="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-800 dark:text-white">
+                Loading test...
+              </h1>
+            </div>
+          </div>
+          <div class="text-right">
+            <span class="text-xs uppercase tracking-[0.3em] font-semibold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20 px-3 py-1.5 rounded-full">
+              instructions
+            </span>
+          </div>
+        </div>
+
+        <!-- Stats Grid - Redesigned with better visuals -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">
+          <div class="bg-white dark:bg-[#1E1E2A] border border-slate-200/60 dark:border-[#2A2A37]/80 rounded-xl p-4 text-center hover:shadow-md transition-all">
+            <div class="text-2xl mb-1 text-blue-600 dark:text-blue-400">📋</div>
+            <span class="text-xs text-slate-500 dark:text-[#8A8A9E] uppercase tracking-wider">Questions</span>
+            <p id="totalQs" class="text-2xl font-bold text-slate-800 dark:text-white mt-1">0</p>
+          </div>
+          
+          <div class="bg-white dark:bg-[#1E1E2A] border border-slate-200/60 dark:border-[#2A2A37]/80 rounded-xl p-4 text-center hover:shadow-md transition-all">
+            <div class="text-2xl mb-1 text-amber-600 dark:text-amber-400">⏱️</div>
+            <span class="text-xs text-slate-500 dark:text-[#8A8A9E] uppercase tracking-wider">Duration</span>
+            <p id="totalTime" class="text-2xl font-bold text-slate-800 dark:text-white mt-1">0 min</p>
+          </div>
+          
+          <div class="bg-white dark:bg-[#1E1E2A] border border-slate-200/60 dark:border-[#2A2A37]/80 rounded-xl p-4 text-center hover:shadow-md transition-all">
+            <div class="text-2xl mb-1 text-indigo-600 dark:text-indigo-400">📌</div>
+            <span class="text-xs text-slate-500 dark:text-[#8A8A9E] uppercase tracking-wider">Section</span>
+            <p id="testSection" class="text-lg font-bold text-slate-800 dark:text-white mt-1 truncate px-1">General</p>
+          </div>
+
+          <div class="bg-white dark:bg-[#1E1E2A] border border-slate-200/60 dark:border-[#2A2A37]/80 rounded-xl p-4 text-center hover:shadow-md transition-all">
+            <div class="text-2xl mb-1">
+              <span id="difficultyIcon" class="inline-block">📊</span>
+            </div>
+            <span class="text-xs text-slate-500 dark:text-[#8A8A9E] uppercase tracking-wider">Difficulty</span>
+            <p id="testLevel" class="text-lg font-bold text-slate-800 dark:text-white mt-1">Mixed</p>
+          </div>
+        </div>
+
+        <!-- Difficulty Distribution Bars -->
+        <div id="difficultyBars" class="mb-6 p-4 bg-slate-50 dark:bg-slate-800/30 rounded-xl border border-slate-200/60 dark:border-[#2A2A37]/80 hidden">
+          <h4 class="text-sm font-medium text-slate-600 dark:text-slate-400 mb-3 flex items-center gap-2">
+            <span>📊</span> Question Distribution
+          </h4>
+          <div class="space-y-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-medium w-12 text-emerald-600 dark:text-emerald-400">Easy</span>
+              <div class="flex-1 h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                <div id="easyProgress" class="h-full bg-emerald-500 rounded-full" style="width: 0%"></div>
+              </div>
+              <span id="easyCount" class="text-xs font-medium text-slate-600 dark:text-slate-400 w-8 text-right">0</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-medium w-12 text-amber-600 dark:text-amber-400">Medium</span>
+              <div class="flex-1 h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                <div id="mediumProgress" class="h-full bg-amber-500 rounded-full" style="width: 0%"></div>
+              </div>
+              <span id="mediumCount" class="text-xs font-medium text-slate-600 dark:text-slate-400 w-8 text-right">0</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-medium w-12 text-rose-600 dark:text-rose-400">Hard</span>
+              <div class="flex-1 h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                <div id="hardProgress" class="h-full bg-rose-500 rounded-full" style="width: 0%"></div>
+              </div>
+              <span id="hardCount" class="text-xs font-medium text-slate-600 dark:text-slate-400 w-8 text-right">0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Instructions Section - Improved with hover effects -->
+        <div class="mb-8">
+          <h3 class="text-lg font-semibold mb-4 flex items-center gap-2 text-slate-700 dark:text-slate-300">
+            <span class="w-7 h-7 bg-blue-100 dark:bg-blue-900/30 rounded-lg flex items-center justify-center text-blue-600 dark:text-blue-400">📋</span>
+            Important Guidelines
+          </h3>
+          
+          <div class="space-y-2">
+            <div class="instruction-item flex items-start gap-3 p-3 bg-white dark:bg-[#1E1E2A] rounded-xl border border-slate-200/60 dark:border-[#2A2A37]/80 hover:border-blue-300 dark:hover:border-blue-700 transition-all">
+              <span class="text-emerald-600 dark:text-emerald-400 text-lg shrink-0 bg-emerald-50 dark:bg-emerald-900/20 w-8 h-8 rounded-lg flex items-center justify-center">⏱️</span>
+              <p class="text-sm text-slate-600 dark:text-slate-400">Timer counts down automatically. Test submits when time reaches zero.</p>
+            </div>
+            
+            <div class="instruction-item flex items-start gap-3 p-3 bg-white dark:bg-[#1E1E2A] rounded-xl border border-slate-200/60 dark:border-[#2A2A37]/80 hover:border-blue-300 dark:hover:border-blue-700 transition-all">
+              <span class="text-blue-600 dark:text-blue-400 text-lg shrink-0 bg-blue-50 dark:bg-blue-900/20 w-8 h-8 rounded-lg flex items-center justify-center">💾</span>
+              <p class="text-sm text-slate-600 dark:text-slate-400">Click <span class="font-semibold text-slate-800 dark:text-slate-200">Save & Next</span> to save answer and move forward.</p>
+            </div>
+            
+            <div class="instruction-item flex items-start gap-3 p-3 bg-white dark:bg-[#1E1E2A] rounded-xl border border-slate-200/60 dark:border-[#2A2A37]/80 hover:border-blue-300 dark:hover:border-blue-700 transition-all">
+              <span class="text-purple-600 dark:text-purple-400 text-lg shrink-0 bg-purple-50 dark:bg-purple-900/20 w-8 h-8 rounded-lg flex items-center justify-center">🎨</span>
+              <p class="text-sm text-slate-600 dark:text-slate-400"><span class="font-semibold text-slate-800 dark:text-slate-200">Question Palette</span> helps you track answered/unanswered questions.</p>
+            </div>
+            
+            <div class="instruction-item flex items-start gap-3 p-3 bg-white dark:bg-[#1E1E2A] rounded-xl border border-slate-200/60 dark:border-[#2A2A37]/80 hover:border-red-300 dark:hover:border-red-700 transition-all">
+              <span class="text-red-600 dark:text-red-400 text-lg shrink-0 bg-red-50 dark:bg-red-900/20 w-8 h-8 rounded-lg flex items-center justify-center">⚠️</span>
+              <p class="text-sm text-slate-600 dark:text-slate-400">Do not refresh, close browser, or press back button during test.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Test Summary Card -->
+        <div class="mb-8 p-5 bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-900/10 dark:to-indigo-900/10 rounded-xl border border-blue-100 dark:border-blue-800/30">
+          <div class="flex items-center justify-between mb-3">
+            <h4 class="text-sm font-semibold text-blue-700 dark:text-blue-400 flex items-center gap-2">
+              <span>📊</span> Test Summary
+            </h4>
+            <span class="text-xs px-2 py-1 bg-white dark:bg-[#1E1E2A] rounded-full text-slate-600 dark:text-slate-400 border border-blue-100 dark:border-blue-800/30">
+              ID: <span id="shortId" class="font-mono"></span>
+            </span>
+          </div>
+          <div class="grid grid-cols-2 gap-3 text-sm">
+            <div class="flex justify-between items-center p-2 bg-white/50 dark:bg-[#1E1E2A]/50 rounded-lg">
+              <span class="text-slate-500 dark:text-[#8A8A9E]">Total Marks:</span>
+              <span id="totalMarks" class="font-semibold text-slate-800 dark:text-slate-200">0</span>
+            </div>
+            <div class="flex justify-between items-center p-2 bg-white/50 dark:bg-[#1E1E2A]/50 rounded-lg">
+              <span class="text-slate-500 dark:text-[#8A8A9E]">Passing:</span>
+              <span class="font-semibold text-emerald-600 dark:text-emerald-400">40%</span>
+            </div>
+            <div class="flex justify-between items-center p-2 bg-white/50 dark:bg-[#1E1E2A]/50 rounded-lg">
+              <span class="text-slate-500 dark:text-[#8A8A9E]">Attempts:</span>
+              <span class="font-semibold text-slate-800 dark:text-slate-200">Single</span>
+            </div>
+            <div class="flex justify-between items-center p-2 bg-white/50 dark:bg-[#1E1E2A]/50 rounded-lg">
+              <span class="text-slate-500 dark:text-[#8A8A9E]">Negative:</span>
+              <span class="font-semibold text-emerald-600 dark:text-emerald-400">None</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-col-reverse sm:flex-row justify-between items-center gap-4 pt-6 border-t border-slate-200/60 dark:border-[#2A2A37]/80">
+          <button onclick="goBack()" class="w-full sm:w-auto px-6 py-3.5 rounded-xl border-2 border-slate-200 dark:border-[#2A2A37] text-slate-600 dark:text-slate-400 font-medium hover:bg-slate-50 dark:hover:bg-[#262633] hover:border-slate-300 dark:hover:border-[#40404F] transition-all active:scale-95 text-sm flex items-center justify-center gap-2">
+            <span>←</span> Cancel
+          </button>
+          
+          <button onclick="startQuiz()" id="startBtn" class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-semibold shadow-md hover:shadow-lg transition-all active:scale-95 text-sm flex items-center justify-center gap-2">
+            <span>🚀</span> Begin Assessment
+          </button>
+        </div>
+
+        <!-- Disclaimer -->
+        <p class="text-center text-xs text-slate-400 dark:text-[#6B6B80] mt-4">
+          By starting, you agree to the assessment guidelines
+        </p>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    window.onload = () => {
+      // Dark mode setup
+      if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+
+      // Get test data from localStorage
+      const testId = localStorage.getItem("currentTestId");
+      const testTitle = localStorage.getItem("currentTestTitle") || "Assessment";
+      const testTime = localStorage.getItem("currentTestTime") || "30";
+
+      if (!testId) {
+        alert("No test selected! Redirecting...");
+        window.location.href = "test-select.html";
+        return;
+      }
+
+      // Get test details from database
+      const tests = JSON.parse(localStorage.getItem("mockTestsDB")) || [];
+      const test = tests.find(t => t.id === testId);
+
+      if (!test) {
+        alert("Test not found! Redirecting...");
+        window.location.href = "test-select.html";
+        return;
+      }
+
+      // Get questions count and distribution
+      const questions = JSON.parse(localStorage.getItem("customQuestions")) || [];
+      const testQuestions = questions.filter(q => q.testId === testId);
+      const questionCount = testQuestions.length;
+
+      // Calculate difficulty distribution
+      const easyCount = testQuestions.filter(q => q.level === 'Easy' || q.level === 'Beginner').length;
+      const mediumCount = testQuestions.filter(q => q.level === 'Medium' || q.level === 'Intermediate').length;
+      const hardCount = testQuestions.filter(q => q.level === 'Hard' || q.level === 'Advanced').length;
+
+      // Set company and styling
+      const company = test.company || 'TCS';
+      const companyStrip = document.getElementById('companyStrip');
+      const companyIcon = document.getElementById('companyIcon');
+      const companyBadge = document.getElementById('companyBadge');
+      const orb1 = document.getElementById('orb1');
+      const orb2 = document.getElementById('orb2');
+      
+      // Update based on company
+      if (company === 'TCS') {
+        companyStrip.className = "absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-blue-600 to-indigo-500";
+        companyIcon.innerHTML = '🏢';
+        companyIcon.className = "w-16 h-16 bg-blue-50 dark:bg-blue-900/20 rounded-2xl flex items-center justify-center text-4xl border-2 border-blue-100 dark:border-blue-800/30 shadow-sm";
+        companyBadge.innerHTML = 'TCS NQT';
+        companyBadge.className = "text-xs font-medium px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300";
+        orb1.className = "fixed top-20 -left-20 w-80 h-80 bg-blue-200/30 dark:bg-blue-800/20 rounded-full blur-[120px] z-[-1]";
+        orb2.className = "fixed bottom-20 -right-20 w-96 h-96 bg-indigo-200/30 dark:bg-indigo-800/20 rounded-full blur-[140px] z-[-1]";
+      } else if (company === 'Wipro') {
+        companyStrip.className = "absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-indigo-600 to-purple-600";
+        companyIcon.innerHTML = '💻';
+        companyIcon.className = "w-16 h-16 bg-indigo-50 dark:bg-indigo-900/20 rounded-2xl flex items-center justify-center text-4xl border-2 border-indigo-100 dark:border-indigo-800/30 shadow-sm";
+        companyBadge.innerHTML = 'Wipro Elite';
+        companyBadge.className = "text-xs font-medium px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300";
+        orb1.className = "fixed top-20 -left-20 w-80 h-80 bg-indigo-200/30 dark:bg-indigo-800/20 rounded-full blur-[120px] z-[-1]";
+        orb2.className = "fixed bottom-20 -right-20 w-96 h-96 bg-purple-200/30 dark:bg-purple-800/20 rounded-full blur-[140px] z-[-1]";
+      } else if (company === 'Infosys') {
+        companyStrip.className = "absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-cyan-600 to-teal-600";
+        companyIcon.innerHTML = '🌐';
+        companyIcon.className = "w-16 h-16 bg-cyan-50 dark:bg-cyan-900/20 rounded-2xl flex items-center justify-center text-4xl border-2 border-cyan-100 dark:border-cyan-800/30 shadow-sm";
+        companyBadge.innerHTML = 'Infosys SP/DSE';
+        companyBadge.className = "text-xs font-medium px-2 py-0.5 rounded-full bg-cyan-100 dark:bg-cyan-900/30 text-cyan-700 dark:text-cyan-300";
+        orb1.className = "fixed top-20 -left-20 w-80 h-80 bg-cyan-200/30 dark:bg-cyan-800/20 rounded-full blur-[120px] z-[-1]";
+        orb2.className = "fixed bottom-20 -right-20 w-96 h-96 bg-teal-200/30 dark:bg-teal-800/20 rounded-full blur-[140px] z-[-1]";
+      } else if (company === 'Accenture') {
+        companyStrip.className = "absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-purple-600 to-pink-600";
+        companyIcon.innerHTML = '⚡';
+        companyIcon.className = "w-16 h-16 bg-purple-50 dark:bg-purple-900/20 rounded-2xl flex items-center justify-center text-4xl border-2 border-purple-100 dark:border-purple-800/30 shadow-sm";
+        companyBadge.innerHTML = 'Accenture ASE';
+        companyBadge.className = "text-xs font-medium px-2 py-0.5 rounded-full bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300";
+        orb1.className = "fixed top-20 -left-20 w-80 h-80 bg-purple-200/30 dark:bg-purple-800/20 rounded-full blur-[120px] z-[-1]";
+        orb2.className = "fixed bottom-20 -right-20 w-96 h-96 bg-pink-200/30 dark:bg-pink-800/20 rounded-full blur-[140px] z-[-1]";
+      }
+
+      // Show difficulty bars if there are questions
+      if (questionCount > 0 && (easyCount > 0 || mediumCount > 0 || hardCount > 0)) {
+        document.getElementById('difficultyBars').classList.remove('hidden');
+        
+        // Update counts
+        document.getElementById('easyCount').innerText = easyCount;
+        document.getElementById('mediumCount').innerText = mediumCount;
+        document.getElementById('hardCount').innerText = hardCount;
+        
+        // Update progress bars
+        document.getElementById('easyProgress').style.width = `${(easyCount / questionCount) * 100}%`;
+        document.getElementById('mediumProgress').style.width = `${(mediumCount / questionCount) * 100}%`;
+        document.getElementById('hardProgress').style.width = `${(hardCount / questionCount) * 100}%`;
+        
+        // Set difficulty icon based on distribution
+        const difficultyIcon = document.getElementById('difficultyIcon');
+        if (easyCount > mediumCount && easyCount > hardCount) {
+          difficultyIcon.innerHTML = '🌱';
+          document.getElementById('testLevel').innerText = 'Easy Focus';
+        } else if (hardCount > easyCount && hardCount > mediumCount) {
+          difficultyIcon.innerHTML = '🔥';
+          document.getElementById('testLevel').innerText = 'Hard Focus';
+        } else if (mediumCount > easyCount && mediumCount > hardCount) {
+          difficultyIcon.innerHTML = '📈';
+          document.getElementById('testLevel').innerText = 'Medium Focus';
+        } else {
+          difficultyIcon.innerHTML = '🔄';
+          document.getElementById('testLevel').innerText = 'Mixed';
+        }
+      } else {
+        document.getElementById('testLevel').innerText = 'Not Specified';
+      }
+
+      // Update UI
+      document.getElementById('testTitle').innerText = test.title || 'Practice Assessment';
+      document.getElementById('totalQs').innerText = questionCount;
+      document.getElementById('totalTime').innerText = `${test.time || 30} min`;
+      document.getElementById('testSection').innerText = test.section || 'General';
+      document.getElementById('totalMarks').innerText = questionCount;
+      document.getElementById('testId').innerText = test.id ? test.id.substring(0, 8) + '...' : 'N/A';
+      document.getElementById('shortId').innerText = test.id ? test.id.substring(0, 8) : 'N/A';
+
+      // Disable start button if no questions
+      if (questionCount === 0) {
+        const startBtn = document.getElementById('startBtn');
+        startBtn.disabled = true;
+        startBtn.classList.add('opacity-50', 'cursor-not-allowed');
+        startBtn.title = 'Cannot start: No questions in this test';
+      }
+
+      // Trigger animation
+      setTimeout(() => {
+        document.querySelector('.fade-up').classList.add('visible');
+      }, 50);
+    };
+
+    function startQuiz() {
+      const testId = localStorage.getItem("currentTestId");
+      const questions = JSON.parse(localStorage.getItem("customQuestions")) || [];
+      const testQuestions = questions.filter(q => q.testId === testId);
+      
+      if (testQuestions.length === 0) {
+        alert("❌ This test has no questions. Please contact admin.");
+        return;
+      }
+      
+      window.location.href = "quiz.html";
+    }
+
+    function goBack() {
+      const testId = localStorage.getItem("currentTestId");
+      const tests = JSON.parse(localStorage.getItem("mockTestsDB")) || [];
+      const test = tests.find(t => t.id === testId);
+      
+      const companyPages = {
+        'TCS': 'tcs.html',
+        'Wipro': 'wipro.html',
+        'Infosys': 'infosys.html',
+        'Accenture': 'accenture.html'
+      };
+      
+      if (test && test.company && companyPages[test.company]) {
+        window.location.href = companyPages[test.company];
+      } else {
+        window.location.href = 'test-select.html';
+      }
+    }
+  </script>
+</body>
+</html>

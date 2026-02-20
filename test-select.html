@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>select assessment · aptitude portal</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..800&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    if (!localStorage.getItem("username")) {
+      window.location.href = "login.html";
+    }
+
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { 
+        extend: { 
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            deep: { 950: '#0B0B12', 900: '#13131C', 800: '#1E1E2A' },
+            tcs: '#2563eb',
+            wipro: '#4f46e5',
+            infosys: '#0891b2',
+            accenture: '#9333ea',
+            fullmock: '#8b5cf6'
+          }
+        } 
+      }
+    }
+  </script>
+
+  <style>
+    .fade-up { opacity: 0; transform: translateY(20px); transition: opacity 0.6s cubic-bezier(0.2, 0.9, 0.3, 1), transform 0.6s cubic-bezier(0.2, 0.9, 0.3, 1); }
+    .fade-up.visible { opacity: 1; transform: translateY(0); }
+    
+    .bg-grid-pattern { 
+      background-image: radial-gradient(rgba(148, 163, 184, 0.15) 1px, transparent 1px); 
+      background-size: 32px 32px; 
+    }
+
+    .dark body { background-color: #0B0B12; }
+    .dark .bg-white { background-color: #16161F !important; }
+    .dark .border-slate-200 { border-color: #2A2A37 !important; }
+    .dark .text-slate-500 { color: #8A8A9E !important; }
+    .dark .text-slate-600 { color: #B0B0C0 !important; }
+
+    /* Company-specific card borders on hover */
+    .company-tcs:hover { border-color: #2563eb !important; }
+    .company-wipro:hover { border-color: #4f46e5 !important; }
+    .company-infosys:hover { border-color: #0891b2 !important; }
+    .company-accenture:hover { border-color: #9333ea !important; }
+    .company-fullmock:hover { border-color: #8b5cf6 !important; }
+  </style>
+</head>
+
+<body class="bg-soft-50 dark:bg-[#0B0B12] text-slate-900 dark:text-slate-200 min-h-screen flex flex-col font-sans antialiased relative overflow-x-hidden">
+
+  <div class="absolute inset-0 z-[-1] bg-grid-pattern [mask-image:linear-gradient(to_bottom,white,transparent)] dark:[mask-image:linear-gradient(to_bottom,black,transparent)] pointer-events-none"></div>
+  <div class="fixed top-20 -left-20 w-80 h-80 bg-blue-200/30 dark:bg-blue-800/20 rounded-full blur-[120px] z-[-1]"></div>
+  <div class="fixed bottom-20 -right-20 w-96 h-96 bg-purple-200/30 dark:bg-purple-800/20 rounded-full blur-[140px] z-[-1]"></div>
+
+  <nav class="sticky top-4 z-50 max-w-7xl mx-auto w-[calc(100%-2.5rem)] px-5 py-3 rounded-2xl bg-white/70 dark:bg-[#16161F]/80 backdrop-blur-xl border border-white/30 dark:border-[#2A2A37]/80 shadow-sm">
+    <div class="flex justify-between items-center">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="window.location.href='index.html'">
+        <span class="text-xl font-semibold tracking-tight">
+          <span class="bg-gradient-to-r from-blue-600 to-indigo-500 bg-clip-text text-transparent">aptitude</span>
+          <span class="text-slate-500 dark:text-slate-500 font-light mx-1">/</span>
+          <span class="text-sm font-medium text-slate-500 dark:text-slate-400">assessments</span>
+        </span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="text-xs text-slate-400 dark:text-[#6B6B80] hidden sm:block">👋 <span id="usernameDisplay"></span></span>
+        <button onclick="window.location.href='index.html'" class="px-4 py-2 rounded-full bg-white dark:bg-[#1E1E2A] border border-slate-200 dark:border-[#353542] text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#262633] text-sm font-medium shadow-sm transition-all flex items-center gap-1 active:scale-95">
+          <span>←</span> home
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="flex-grow max-w-7xl mx-auto w-full px-5 sm:px-6 py-10">
+    
+    <!-- Header -->
+    <div class="text-center mb-10 w-full">
+      <div class="fade-up inline-flex flex-col items-center">
+        <span class="text-xs uppercase tracking-[0.3em] font-semibold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-[#1E1E2A] px-4 py-2 rounded-full border border-blue-100 dark:border-[#353542] mb-4">practice assessments</span>
+        <h1 class="text-4xl md:text-5xl font-medium tracking-tight mb-3 text-slate-800 dark:text-white">
+          choose your test
+        </h1>
+        <p class="text-md text-slate-500 dark:text-[#B0B0C0] max-w-2xl mx-auto">
+          Select from available mock tests aligned with the latest recruitment patterns
+        </p>
+      </div>
+    </div>
+
+    <!-- Filter Bar - UPDATED with Full Length option -->
+    <div class="fade-up flex flex-wrap justify-center gap-3 max-w-4xl mx-auto mb-10">
+      <select id="filterCompany" onchange="renderTests()" 
+        class="px-5 py-3 rounded-xl bg-white/60 dark:bg-[#16161F]/70 backdrop-blur-sm border border-slate-200/60 dark:border-[#2A2A37]/80 text-slate-700 dark:text-slate-200 text-sm font-medium focus:border-blue-400 dark:focus:border-blue-600 outline-none transition-all cursor-pointer shadow-sm">
+        <option value="All">🏢 All Companies</option>
+        <option value="TCS">TCS NQT</option>
+        <option value="Wipro">Wipro Elite</option>
+        <option value="Infosys">Infosys SP/DSE</option>
+        <option value="Accenture">Accenture ASE</option>
+        <option value="FullMock">📋 Full Length Mock</option>
+      </select>
+
+      <select id="filterSection" onchange="renderTests()" 
+        class="px-5 py-3 rounded-xl bg-white/60 dark:bg-[#16161F]/70 backdrop-blur-sm border border-slate-200/60 dark:border-[#2A2A37]/80 text-slate-700 dark:text-slate-200 text-sm font-medium focus:border-blue-400 dark:focus:border-blue-600 outline-none transition-all cursor-pointer shadow-sm">
+        <option value="All">📚 All Sections</option>
+        <option value="Numerical Ability">Numerical Ability</option>
+        <option value="Logical Reasoning">Logical Reasoning</option>
+        <option value="Verbal Ability">Verbal Ability</option>
+        <option value="Coding">Coding</option>
+        <option value="Full Length">📋 Full Length</option>
+      </select>
+    </div>
+
+    <!-- Test Grid -->
+    <div id="testGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 w-full max-w-6xl mx-auto">
+      <!-- Dynamically populated -->
+    </div>
+
+  </main>
+
+  <footer class="w-full border-t border-slate-200/60 dark:border-[#2A2A37]/80 py-6 text-center text-slate-400 dark:text-[#6B6B80] text-xs mt-10">
+    <p>© 2026 aptitude portal · practice with purpose</p>
+  </footer>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      // Dark mode setup
+      if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      }
+
+      // Display username
+      const username = localStorage.getItem("username");
+      if (username) {
+        document.getElementById("usernameDisplay").innerText = username;
+      }
+
+      // Set default filters to show all
+      document.getElementById("filterCompany").value = "All";
+      document.getElementById("filterSection").value = "All";
+
+      renderTests();
+
+      setTimeout(() => {
+        document.querySelectorAll('.fade-up').forEach(el => el.classList.add('visible'));
+      }, 50);
+    });
+
+    function renderTests() {
+      const grid = document.getElementById("testGrid");
+      
+      // Get all tests
+      let allTests = [];
+      try {
+        allTests = JSON.parse(localStorage.getItem("mockTestsDB")) || [];
+      } catch (e) {
+        console.error("Error loading tests", e);
+        allTests = [];
+      }
+
+      // Get all questions
+      let allQuestions = [];
+      try {
+        allQuestions = JSON.parse(localStorage.getItem("customQuestions")) || [];
+      } catch (e) {
+        allQuestions = [];
+      }
+
+      // Apply filters
+      const filterComp = document.getElementById("filterCompany").value;
+      const filterSec = document.getElementById("filterSection").value;
+
+      let filteredTests = allTests.filter(t => {
+        if (!t) return false;
+        
+        // Handle Full Mock filter
+        if (filterComp === "FullMock") {
+          return t.type === "fullmock" || t.title?.toLowerCase().includes("full length");
+        }
+        
+        const matchComp = filterComp === "All" || t.company === filterComp;
+        const matchSec = filterSec === "All" || t.section === filterSec || 
+                        (filterSec === "Full Length" && t.type === "fullmock");
+        
+        return matchComp && matchSec;
+      });
+
+      // Empty state
+      if (filteredTests.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full py-20 flex flex-col items-center justify-center text-center">
+            <div class="text-7xl mb-4 opacity-40">📭</div>
+            <h3 class="text-xl font-medium text-slate-600 dark:text-slate-300 mb-2">No tests found</h3>
+            <p class="text-sm text-slate-500 dark:text-[#8A8A9E] max-w-md">
+              ${allTests.length === 0 ? 
+                'No tests have been created yet. Please check back later.' : 
+                'No tests match your current filters.'}
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      // Render tests
+      grid.innerHTML = filteredTests.map((test, index) => {
+        const company = test.company || "TCS";
+        const companyLower = company.toLowerCase();
+        const section = test.section || "General";
+        const title = test.title || "Practice Assessment";
+        const time = test.time || "30";
+        const level = test.level || "Standard";
+        const isFullMock = test.type === "fullmock" || title.toLowerCase().includes("full length");
+        
+        // Get questions for this test
+        const testQuestions = allQuestions.filter(q => q.testId === test.id);
+        const questionCount = testQuestions.length;
+        
+        // Group questions by section for full mock tests
+        const sections = {};
+        testQuestions.forEach(q => {
+          const sec = q.subject || 'General';
+          sections[sec] = (sections[sec] || 0) + 1;
+        });
+        
+        // Company-specific styling
+        let companyColor = 'blue';
+        let icon = '🏢';
+        
+        if (isFullMock) {
+          companyColor = 'fullmock';
+          icon = '📋';
+        } else {
+          companyColor = 
+            companyLower === 'tcs' ? 'blue' :
+            companyLower === 'wipro' ? 'indigo' :
+            companyLower === 'infosys' ? 'cyan' : 'purple';
+          
+          icon = 
+            companyLower === 'tcs' ? '🏢' :
+            companyLower === 'wipro' ? '💻' :
+            companyLower === 'infosys' ? '🌐' : '⚡';
+        }
+
+        return `
+          <div class="fade-up group bg-white/60 dark:bg-[#16161F]/70 backdrop-blur-sm border border-slate-200/60 dark:border-[#2A2A37]/80 rounded-3xl p-6 hover:bg-white dark:hover:bg-[#1C1C28] hover:border-${companyColor}-300 dark:hover:border-${companyColor}-700/80 hover:shadow-xl transition-all duration-300 relative">
+            
+            <!-- Level badge -->
+            <span class="absolute top-4 right-4 text-xs font-medium px-3 py-1 rounded-full 
+              ${level === 'Advanced' ? 'bg-rose-50 text-rose-600 dark:bg-rose-900/20 dark:text-rose-400 border border-rose-100 dark:border-rose-800/30' :
+                level === 'Intermediate' ? 'bg-amber-50 text-amber-600 dark:bg-amber-900/20 dark:text-amber-400 border border-amber-100 dark:border-amber-800/30' :
+                'bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-800/30'}">
+              ${level}
+            </span>
+            
+            <!-- Icon -->
+            <div class="w-14 h-14 mb-4 bg-${companyColor}-50 dark:bg-${companyColor}-900/20 rounded-2xl flex items-center justify-center group-hover:scale-110 group-hover:rotate-3 transition-transform duration-300">
+              <span class="text-3xl">${icon}</span>
+            </div>
+            
+            <!-- Title & company -->
+            <h3 class="text-lg font-semibold mb-1 tracking-tight pr-16">${title}</h3>
+            <div class="flex items-center gap-2 mb-3">
+              <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-${companyColor}-50 dark:bg-${companyColor}-900/20 text-${companyColor}-600 dark:text-${companyColor}-400 border border-${companyColor}-100 dark:border-${companyColor}-800/30">
+                ${isFullMock ? 'Full Length Mock' : company}
+              </span>
+              ${!isFullMock ? `<span class="text-xs text-slate-400 dark:text-[#8A8A9E]">${section}</span>` : ''}
+            </div>
+            
+            <!-- Meta info -->
+            <div class="flex items-center gap-3 text-xs text-slate-500 dark:text-[#8A8A9E] mb-5">
+              <span class="flex items-center gap-1 bg-slate-50 dark:bg-slate-800/50 px-3 py-1.5 rounded-lg border border-slate-200/60 dark:border-slate-700/50">
+                <span class="text-sm">⏱️</span> ${time} min
+              </span>
+              <span class="flex items-center gap-1 bg-slate-50 dark:bg-slate-800/50 px-3 py-1.5 rounded-lg border border-slate-200/60 dark:border-slate-700/50">
+                <span class="text-sm">📋</span> ${questionCount} Q
+              </span>
+            </div>
+            
+            <!-- Section breakdown for full mock tests -->
+            ${isFullMock && Object.keys(sections).length > 0 ? `
+              <div class="mb-4 p-3 bg-slate-50 dark:bg-slate-800/30 rounded-xl">
+                <p class="text-xs font-medium text-slate-500 dark:text-[#8A8A9E] mb-2">Section Breakdown:</p>
+                <div class="flex flex-wrap gap-2">
+                  ${Object.entries(sections).map(([sec, count]) => `
+                    <span class="text-xs px-2 py-1 bg-white dark:bg-slate-700 rounded-lg border border-slate-200 dark:border-slate-600">
+                      ${sec}: ${count}
+                    </span>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+            
+            <!-- Action button (disabled if no questions) -->
+            <button onclick="${questionCount > 0 ? `startTest('${test.id}', '${test.title}', ${time})` : 'alertTestEmpty()'}" 
+              class="w-full px-5 py-3 rounded-xl font-medium transition-all duration-200 flex items-center justify-center gap-2 text-sm
+              ${questionCount > 0 ? 
+                'bg-slate-900 hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-700 text-white shadow-md hover:shadow-lg transform hover:-translate-y-0.5 active:scale-95' : 
+                'bg-slate-200 text-slate-500 cursor-not-allowed dark:bg-slate-800/50'}">
+              ${questionCount > 0 ? 'start assessment →' : '⚠️ no questions yet'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function startTest(testId, testTitle, timeLimit) {
+      localStorage.setItem("currentTestId", testId);
+      localStorage.setItem("currentTestTitle", testTitle);
+      localStorage.setItem("currentTestTime", timeLimit || 30);
+      
+      // Go to instructions page
+      window.location.href = "instructions.html";
+    }
+
+    function alertTestEmpty() {
+      alert("⚠️ This test has no questions yet. Please check back later or contact admin.");
+    }
+  </script>
+</body>
+</html>

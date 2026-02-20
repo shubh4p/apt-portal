@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>exam patterns · aptitude portal</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..800&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    if (!localStorage.getItem("username")) {
+      window.location.href = "login.html";
+    }
+  </script>
+
+  <script>
+    if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  </script>
+  
+  <script>
+    tailwind.config = {
+      darkMode: 'class', 
+      theme: { 
+        extend: { 
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            deep: { 950: '#0B0B12', 900: '#13131C', 800: '#1E1E2A' },
+            tcs: { 600: '#2563eb', 400: '#60a5fa' },
+            wipro: { 600: '#4f46e5', 400: '#818cf8' },
+            infosys: { 600: '#0891b2', 400: '#22d3ee' },
+            accenture: { 600: '#9333ea', 400: '#c084fc' }
+          }
+        } 
+      }
+    }
+  </script>
+
+  <style>
+    .fade-up { opacity: 0; transform: translateY(20px); transition: opacity 0.6s cubic-bezier(0.2, 0.9, 0.3, 1), transform 0.6s cubic-bezier(0.2, 0.9, 0.3, 1); }
+    .fade-up.visible { opacity: 1; transform: translateY(0); }
+    
+    .tab-content { display: none; animation: fadeIn 0.4s ease-out; }
+    .tab-content.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .bg-grid-pattern { 
+      background-image: radial-gradient(rgba(148, 163, 184, 0.15) 1px, transparent 1px); 
+      background-size: 32px 32px; 
+    }
+
+    .dark body { background-color: #0B0B12; }
+    .dark .bg-white { background-color: #16161F !important; }
+    .dark .border-slate-200 { border-color: #2A2A37 !important; }
+    .dark .text-slate-500 { color: #8A8A9E !important; }
+  </style>
+</head>
+
+<body class="bg-soft-50 dark:bg-[#0B0B12] text-slate-900 dark:text-slate-200 min-h-screen flex flex-col font-sans antialiased overflow-x-hidden transition-colors duration-300 relative">
+
+  <div class="absolute inset-0 z-[-1] bg-grid-pattern [mask-image:linear-gradient(to_bottom,white,transparent)] dark:[mask-image:linear-gradient(to_bottom,black,transparent)] pointer-events-none"></div>
+  <div class="fixed top-20 -left-20 w-80 h-80 bg-blue-200/30 dark:bg-blue-800/20 rounded-full blur-[120px] z-[-1]"></div>
+  <div class="fixed bottom-20 -right-20 w-96 h-96 bg-purple-200/30 dark:bg-purple-800/20 rounded-full blur-[140px] z-[-1]"></div>
+
+  <nav class="sticky top-4 z-50 max-w-7xl mx-auto w-[calc(100%-2.5rem)] px-5 py-3 rounded-2xl bg-white/70 dark:bg-[#16161F]/80 backdrop-blur-xl border border-white/30 dark:border-[#2A2A37]/80 shadow-sm">
+    <div class="flex justify-between items-center">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="window.location.href='index.html'">
+        <span class="text-xl font-semibold tracking-tight">
+          <span class="bg-gradient-to-r from-blue-600 to-indigo-500 bg-clip-text text-transparent">aptitude</span>
+          <span class="text-slate-500 dark:text-slate-500 font-light mx-1">/</span>
+          <span class="text-sm font-medium text-slate-500 dark:text-slate-400">patterns</span>
+        </span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="window.location.href='index.html'" class="px-5 py-2 rounded-full bg-white dark:bg-[#1E1E2A] border border-slate-200 dark:border-[#353542] text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#262633] text-sm font-medium shadow-sm transition-all flex items-center gap-2 active:scale-95">
+          <span>←</span> <span class="hidden sm:inline">back</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <header class="w-full pt-20 pb-12 px-6 text-center relative overflow-hidden">
+    <div class="max-w-3xl mx-auto relative z-10">
+      <div class="fade-up inline-flex flex-col items-center">
+        <span class="text-xs uppercase tracking-[0.3em] font-semibold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-[#1E1E2A] px-4 py-2 rounded-full border border-blue-100 dark:border-[#353542] mb-4">b.tech 2026 batch</span>
+        <h1 class="text-4xl md:text-5xl font-medium tracking-tight mb-3 text-slate-800 dark:text-white">
+          exam patterns & syllabus
+        </h1>
+        <p class="text-md text-slate-500 dark:text-[#B0B0C0] max-w-2xl mx-auto">
+          Verified patterns for off-campus & on-campus recruitment drives
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-grow w-full max-w-6xl mx-auto px-4 sm:px-6 pb-16">
+    
+    <!-- Tab bar with company colors -->
+    <div class="fade-up flex flex-wrap justify-center gap-2 md:gap-3 max-w-4xl mx-auto mb-8 p-1.5 bg-white/50 dark:bg-[#16161F]/60 backdrop-blur-sm border border-slate-200/60 dark:border-[#2A2A37]/80 rounded-2xl shadow-sm">
+      <button onclick="showTab('tcs', this, 'blue')" id="tab-tcs-btn" class="tab-btn px-5 py-2.5 rounded-xl text-sm font-medium transition-all bg-blue-600 text-white shadow-md">TCS NQT</button>
+      <button onclick="showTab('wipro', this, 'indigo')" id="tab-wipro-btn" class="tab-btn px-5 py-2.5 rounded-xl text-sm font-medium text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white transition-all">Wipro Elite</button>
+      <button onclick="showTab('infosys', this, 'cyan')" id="tab-infosys-btn" class="tab-btn px-5 py-2.5 rounded-xl text-sm font-medium text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white transition-all">Infosys SP/DSE</button>
+      <button onclick="showTab('accenture', this, 'purple')" id="tab-accenture-btn" class="tab-btn px-5 py-2.5 rounded-xl text-sm font-medium text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white transition-all">Accenture ASE</button>
+    </div>
+
+    <!-- TCS Tab - Updated for Off-Campus -->
+    <div id="tcs" class="tab-content active w-full">
+      <div class="bg-white/60 dark:bg-[#16161F]/70 backdrop-blur-sm border border-slate-200/60 dark:border-[#2A2A37]/80 rounded-3xl p-7 mb-4 hover:bg-white dark:hover:bg-[#1C1C28] transition-all duration-300">
+        <div class="flex justify-between items-start mb-4">
+          <div>
+            <h2 class="text-2xl font-semibold text-blue-600 dark:text-blue-400">TCS NQT 2026</h2>
+            <p class="text-xs text-blue-500 mt-1">Off-Campus · National Qualifier Test</p>
+          </div>
+          <span class="text-xs bg-green-100 dark:bg-green-900/20 text-green-600 px-3 py-1 rounded-full">Updated Feb 2026</span>
+        </div>
+        
+        <!-- Off-Campus Specific Note -->
+        <div class="mb-6 p-3 bg-blue-50 dark:bg-blue-900/10 rounded-xl border border-blue-100 dark:border-blue-800/30">
+          <p class="text-sm text-blue-700 dark:text-blue-300 flex items-center gap-2">
+            <span>🎓</span> Open for all 2024, 2025, 2026 batches · No college tie-up required
+          </p>
+        </div>
+        
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Foundation Round -->
+          <div>
+            <h3 class="text-lg font-medium mb-3 flex items-center gap-2 text-slate-700 dark:text-slate-200">
+              <span class="w-6 h-6 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center text-sm">📘</span> Foundation Round (75 min)
+            </h3>
+            <ul class="space-y-2">
+              <li class="flex justify-between items-center p-3 bg-slate-50 dark:bg-slate-800/30 rounded-xl">
+                <span class="text-slate-700 dark:text-slate-300">Numerical Ability</span>
+                <span class="bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 px-3 py-0.5 rounded-full text-xs font-medium">20 Qs</span>
+              </li>
+              <li class="flex justify-between items-center p-3 bg-slate-50 dark:bg-slate-800/30 rounded-xl">
+                <span class="text-slate-700 dark:text-slate-300">Logical Reasoning</span>
+                <span class="bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 px-3 py-0.5 rounded-full text-xs font-medium">20 Qs</span>
+              </li>
+              <li class="flex justify-between items-center p-3 bg-slate-50 dark:bg-slate-800/30 rounded-xl">
+                <span class="text-slate-700 dark:text-slate-300">Verbal Ability</span>
+                <span class="bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 px-3 py-0.5 rounded-full text-xs font-medium">25 Qs</span>
+              </li>
+              <li class="flex justify-between items-center p-3 bg-slate-50 dark:bg-slate-800/30 rounded-xl">
+                <span class="text-slate-700 dark:text-slate-300">Traits/Personality</span>
+                <span class="bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 px-3 py-0.5 rounded-full text-xs font-medium">Psychometric</span>
+              </li>
+            </ul>
+          </div>
+          <!-- Advanced Round -->
+          <div>
+            <h3 class="text-lg font-medium mb-3 flex items-center gap-2 text-slate-700 dark:text-slate-200">
+              <span class="w-6 h-6 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center text-sm">🚀</span> Advanced Round (115 min)
+            </h3>
+            <ul class="space-y-2">
+              <li class="flex justify-between items-center p-3 bg-slate-50 dark:bg-slate-800/30 rounded-xl">
+                <span class="text-slate-700 dark:text-slate-300">Advanced Quantitative</span>
+                <span class="bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 px-3 py-0.5 rounded-full text-xs font-medium">15 Qs</span>
+              </li>
+              <li class="flex justify-between items-center p-3 bg-slate-50 dark:bg-slate-800/30 rounded-xl">
+                <span class="text-slate-700 dark:text-slate-300">Advanced Reasoning</span>
+                <span class="bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 px-3 py-0.5 rounded-full text-xs font-medium">15 Qs</span>
+              </li>
+              <li class="flex justify-between items-center p-3 bg-slate-50 dark:bg-slate-800/30 rounded-xl">
+                <span class="text-slate-700 dark:text-slate-300">Coding (C/Java/Python)</span>
+                <span class="bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 px-3 py-0.5 rounded-full text-xs font-medium">2-3 Qs</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+        
+        <!-- Key Features -->
+        <div class="mt-5 grid grid-cols-2 md:grid-cols-4 gap-2">
+          <div class="p-2 bg-slate-50 dark:bg-slate-800/30 rounded-lg text-center">
+            <span class="text-xs text-slate-600 dark:text-slate-400">No Negative Marking</span>
+          </div>
+          <div class="p-2 bg-slate-50 dark:bg-slate-800/30 rounded-lg text-center">
+            <span class="text-xs text-slate-600 dark:text-slate-400">Score valid 2 years</span>
+          </div>
+          <div class="p-2 bg-slate-50 dark:bg-slate-800/30 rounded-lg text-center">
+            <span class="text-xs text-slate-600 dark:text-slate-400">Multiple attempts</span>
+          </div>
+          <div class="p-2 bg-slate-50 dark:bg-slate-800/30 rounded-lg text-center">
+            <span class="text-xs text-slate-600 dark:text-slate-400">All India Ranking</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Wipro Tab -->
+    <div id="wipro" class="tab-content w-full">
+      <div class="bg-white/60 dark:bg-[#16161F]/70 backdrop-blur-sm border border-slate-200/60 dark:border-[#2A2A37]/80 rounded-3xl p-7 mb-4 hover:bg-white dark:hover:bg-[#1C1C28] transition-all duration-300">
+        <div class="flex justify-between items-start mb-4">
+          <div>
+            <h2 class="text-2xl font-semibold text-indigo-600 dark:text-indigo-400">Wipro Elite NTH 2026</h2>
+            <p class="text-xs text-indigo-500 mt-1">On-Campus · National Talent Hunt</p>
+          </div>
+          <span class="text-xs bg-green-100 dark:bg-green-900/20 text-green-600 px-3 py-1 rounded-full">Updated Feb 2026</span>
+        </div>
+        
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div>
+            <h3 class="text-lg font-medium mb-3 flex items-center gap-2 text-slate-700 dark:text-slate-200">
+              <span class="w-6 h-6 bg-indigo-100 dark:bg-indigo-900/30 rounded-full flex items-center justify-center text-sm">📊</span> Online Assessment (128 min)
+            </h3>
+            <ul class="space-y-2">
+              <li class="flex justify-between items-center p-3 bg-slate-50 dark:bg-slate-800/30 rounded-xl">
+                <span class="text-slate-700 dark:text-slate-300">Aptitude (Mixed)</span>
+                <span class="bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400 px-3 py-0.5 rounded-full text-xs font-medium">48 Qs | 48 min</span>
+              </li>
+              <li class="flex justify-between items-center p-3 bg-slate-50 dark:bg-slate-800/30 rounded-xl">
+                <span class="text-slate-700 dark:text-slate-300">Written Communication</span>
+                <span class="bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400 px-3 py-0.5 rounded-full text-xs font-medium">1 Q | 20 min</span>
+              </li>
+              <li class="flex justify-between items-center p-3 bg-slate-50 dark:bg-slate-800/30 rounded-xl">
+                <span class="text-slate-700 dark:text-slate-300">Coding Test</span>
+                <span class="bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400 px-3 py-0.5 rounded-full text-xs font-medium">2 Qs | 60 min</span>
+              </li>
+            </ul>
+          </div>
+          <div>
+            <h3 class="text-lg font-medium mb-3 flex items-center gap-2 text-slate-700 dark:text-slate-200">
+              <span class="w-6 h-6 bg-indigo-100 dark:bg-indigo-900/30 rounded-full flex items-center justify-center text-sm">🎯</span> Interview Rounds
+            </h3>
+            <ul class="space-y-2">
+              <li class="p-3 bg-slate-50 dark:bg-slate-800/30 rounded-xl">
+                <span class="font-medium text-slate-700 dark:text-slate-300">Technical (30-45 min)</span>
+                <p class="text-xs text-slate-500 mt-1">Programming, DBMS, OS, OOPs, Networking</p>
+              </li>
+              <li class="p-3 bg-slate-50 dark:bg-slate-800/30 rounded-xl">
+                <span class="font-medium text-slate-700 dark:text-slate-300">HR (20-30 min)</span>
+                <p class="text-xs text-slate-500 mt-1">Communication, teamwork, why Wipro</p>
+              </li>
+            </ul>
+          </div>
+        </div>
+        
+        <div class="mt-4 p-3 bg-amber-50 dark:bg-amber-900/10 rounded-xl text-sm">
+          <p class="font-medium text-amber-700 dark:text-amber-400 mb-1">✨ Eligibility:</p>
+          <p class="text-slate-600 dark:text-slate-300 text-xs">Minimum 60% or 6.0 CGPA in 10th, 12th & graduation · No active backlogs · 2025/2026 batches</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Infosys Tab -->
+    <div id="infosys" class="tab-content w-full">
+      <div class="bg-white/60 dark:bg-[#16161F]/70 backdrop-blur-sm border border-slate-200/60 dark:border-[#2A2A37]/80 rounded-3xl p-7 mb-4 hover:bg-white dark:hover:bg-[#1C1C28] transition-all duration-300">
+        <div class="flex justify-between items-start mb-4">
+          <div>
+            <h2 class="text-2xl font-semibold text-cyan-600 dark:text-cyan-400">Infosys SP/DSE 2026</h2>
+            <p class="text-xs text-cyan-500 mt-1">Premium Roles · Specialist Programmer / DSE</p>
+          </div>
+          <span class="text-xs bg-green-100 dark:bg-green-900/20 text-green-600 px-3 py-1 rounded-full">Premium Roles</span>
+        </div>
+        
+        <div class="mb-5 p-4 bg-gradient-to-r from-amber-50 to-cyan-50 dark:from-amber-900/10 dark:to-cyan-900/10 rounded-xl text-center">
+          <p class="text-sm font-medium text-amber-700 dark:text-amber-400 mb-2">🎯 2026 CTC (Off-Campus)</p>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs">
+            <div class="p-2 bg-white dark:bg-slate-800/50 rounded-lg">
+              <span class="block text-lg font-bold text-slate-800 dark:text-white">₹21L</span>
+              <span class="text-slate-500">SP L3</span>
+            </div>
+            <div class="p-2 bg-white dark:bg-slate-800/50 rounded-lg">
+              <span class="block text-lg font-bold text-slate-800 dark:text-white">₹16L</span>
+              <span class="text-slate-500">SP L2</span>
+            </div>
+            <div class="p-2 bg-white dark:bg-slate-800/50 rounded-lg">
+              <span class="block text-lg font-bold text-slate-800 dark:text-white">₹10L</span>
+              <span class="text-slate-500">SP L1 + ₹1L</span>
+            </div>
+            <div class="p-2 bg-white dark:bg-slate-800/50 rounded-lg">
+              <span class="block text-lg font-bold text-slate-800 dark:text-white">₹6.25L</span>
+              <span class="text-slate-500">DSE + ₹75k</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div>
+            <h3 class="text-lg font-medium mb-3 flex items-center gap-2 text-slate-700 dark:text-slate-200">
+              <span class="w-6 h-6 bg-cyan-100 dark:bg-cyan-900/30 rounded-full flex items-center justify-center text-sm">💻</span> Online Assessment (3 hours)
+            </h3>
+            <div class="p-4 bg-slate-50 dark:bg-slate-800/30 rounded-xl">
+              <p class="font-medium text-slate-700 dark:text-slate-300 mb-2">Pure Coding Assessment</p>
+              <p class="text-xs text-slate-500">3-4 coding questions · Medium to Hard difficulty</p>
+              <p class="text-xs text-slate-500 mt-2">Languages: Java, Python, C++, C</p>
+              <div class="mt-2 p-2 bg-amber-50 dark:bg-amber-900/20 rounded-lg">
+                <p class="text-xs text-amber-600 font-medium">⚠️ No aptitude · No English · No Reasoning</p>
+              </div>
+            </div>
+          </div>
+          <div>
+            <h3 class="text-lg font-medium mb-3 flex items-center gap-2 text-slate-700 dark:text-slate-200">
+              <span class="w-6 h-6 bg-cyan-100 dark:bg-cyan-900/30 rounded-full flex items-center justify-center text-sm">📚</span> Core Topics
+            </h3>
+            <ul class="space-y-2">
+              <li class="p-3 bg-slate-50 dark:bg-slate-800/30 rounded-xl text-xs text-slate-600 dark:text-slate-300">Advanced Data Structures (Trees, Graphs, Heaps, Tries)</li>
+              <li class="p-3 bg-slate-50 dark:bg-slate-800/30 rounded-xl text-xs text-slate-600 dark:text-slate-300">Algorithms (DP, Backtracking, Greedy, Bit Manipulation)</li>
+              <li class="p-3 bg-slate-50 dark:bg-slate-800/30 rounded-xl text-xs text-slate-600 dark:text-slate-300">System Design basics (for DSE role)</li>
+            </ul>
+          </div>
+        </div>
+        
+        <div class="mt-4 p-3 bg-amber-50 dark:bg-amber-900/10 rounded-xl text-sm">
+          <p class="font-medium text-amber-700 dark:text-amber-400 mb-1">✨ Batches:</p>
+          <p class="text-slate-600 dark:text-slate-300 text-xs">2024, 2025 & 2026 batches eligible · Off-Campus drive</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Accenture Tab -->
+    <div id="accenture" class="tab-content w-full">
+      <div class="bg-white/60 dark:bg-[#16161F]/70 backdrop-blur-sm border border-slate-200/60 dark:border-[#2A2A37]/80 rounded-3xl p-7 mb-4 hover:bg-white dark:hover:bg-[#1C1C28] transition-all duration-300">
+        <div class="flex justify-between items-start mb-4">
+          <div>
+            <h2 class="text-2xl font-semibold text-purple-600 dark:text-purple-400">Accenture ASE 2026</h2>
+            <p class="text-xs text-purple-500 mt-1">Associate Software Engineer · Off-Campus</p>
+          </div>
+          <span class="text-xs bg-green-100 dark:bg-green-900/20 text-green-600 px-3 py-1 rounded-full">Up to 2025 batch</span>
+        </div>
+        
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div>
+            <h3 class="text-lg font-medium mb-3 flex items-center gap-2 text-slate-700 dark:text-slate-200">
+              <span class="w-6 h-6 bg-purple-100 dark:bg-purple-900/30 rounded-full flex items-center justify-center text-sm">📊</span> Stage 1: Cognitive (40 min)
+            </h3>
+            <ul class="space-y-2 mb-4">
+              <li class="p-3 bg-slate-50 dark:bg-slate-800/30 rounded-xl text-xs text-slate-600 dark:text-slate-300">Personality assessment</li>
+              <li class="p-3 bg-slate-50 dark:bg-slate-800/30 rounded-xl text-xs text-slate-600 dark:text-slate-300">Gamified puzzles</li>
+              <li class="p-3 bg-slate-50 dark:bg-slate-800/30 rounded-xl text-xs text-slate-600 dark:text-slate-300">Numerical equations</li>
+            </ul>
+            
+            <h3 class="text-lg font-medium mb-3 flex items-center gap-2 text-slate-700 dark:text-slate-200">
+              <span class="w-6 h-6 bg-purple-100 dark:bg-purple-900/30 rounded-full flex items-center justify-center text-sm">⚙️</span> Stage 2: Technical (45 min)
+            </h3>
+            <ul class="space-y-2">
+              <li class="p-3 bg-slate-50 dark:bg-slate-800/30 rounded-xl text-xs text-slate-600 dark:text-slate-300">MS Office & Common Apps</li>
+              <li class="p-3 bg-slate-50 dark:bg-slate-800/30 rounded-xl text-xs text-slate-600 dark:text-slate-300">Pseudocode</li>
+              <li class="p-3 bg-slate-50 dark:bg-slate-800/30 rounded-xl text-xs text-slate-600 dark:text-slate-300">Networking, Security, Cloud</li>
+            </ul>
+          </div>
+          
+          <div>
+            <h3 class="text-lg font-medium mb-3 flex items-center gap-2 text-slate-700 dark:text-slate-200">
+              <span class="w-6 h-6 bg-purple-100 dark:bg-purple-900/30 rounded-full flex items-center justify-center text-sm">💻</span> Stage 3: Coding (60 min)
+            </h3>
+            <div class="p-4 bg-slate-50 dark:bg-slate-800/30 rounded-xl mb-4">
+              <p class="font-medium text-slate-700 dark:text-slate-300 mb-2">3 Questions</p>
+              <p class="text-xs text-slate-500">Languages: Java, Python, C++, C#, SQL, React</p>
+            </div>
+            
+            <h3 class="text-lg font-medium mb-3 flex items-center gap-2 text-slate-700 dark:text-slate-200">
+              <span class="w-6 h-6 bg-purple-100 dark:bg-purple-900/30 rounded-full flex items-center justify-center text-sm">🗣️</span> Stage 4: Communication (~30 min)
+            </h3>
+            <ul class="space-y-2">
+              <li class="p-3 bg-slate-50 dark:bg-slate-800/30 rounded-xl text-xs text-slate-600 dark:text-slate-300">Verbal: Pronunciation, Fluency, Vocabulary</li>
+              <li class="p-3 bg-slate-50 dark:bg-slate-800/30 rounded-xl text-xs text-slate-600 dark:text-slate-300">Written: Etiquette, Content, Grammar</li>
+            </ul>
+          </div>
+        </div>
+        
+        <div class="mt-4 p-3 bg-amber-50 dark:bg-amber-900/10 rounded-xl text-sm">
+          <p class="font-medium text-amber-700 dark:text-amber-400 mb-1">✨ Eligibility:</p>
+          <p class="text-slate-600 dark:text-slate-300 text-xs">Batch: 2023, 2024, 2025 pass-outs · Experience: 0-23 months · No active backlogs · Off-Campus</p>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="w-full border-t border-slate-200/60 dark:border-[#2A2A37]/80 py-6 text-center text-slate-400 dark:text-[#6B6B80] text-xs">
+    <p>© 2026 aptitude portal · verified off-campus & on-campus patterns for b.tech 2026 batch</p>
+  </footer>
+
+  <script>
+    let currentCompany = 'tcs';
+    let currentColor = 'blue';
+
+    function showTab(companyId, btnElement, color) {
+      currentCompany = companyId;
+      currentColor = color;
+      
+      // Update URL hash for shareable links
+      window.location.hash = companyId;
+      
+      // Reset all buttons
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.className = "tab-btn px-5 py-2.5 rounded-xl text-sm font-medium text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white transition-all";
+      });
+
+      // Style active button
+      btnElement.className = `tab-btn px-5 py-2.5 rounded-xl text-sm font-medium transition-all bg-${color}-600 text-white shadow-md`;
+
+      // Show selected tab
+      document.querySelectorAll('.tab-content').forEach(card => card.classList.remove('active'));
+      document.getElementById(companyId).classList.add('active');
+    }
+
+    // Check URL hash on load
+    window.onload = () => {
+      setTimeout(() => document.querySelectorAll('.fade-up').forEach(el => el.classList.add('visible')), 50);
+      
+      const hash = window.location.hash.substring(1);
+      if (hash) {
+        const validCompanies = ['tcs', 'wipro', 'infosys', 'accenture'];
+        if (validCompanies.includes(hash)) {
+          const btn = document.getElementById(`tab-${hash}-btn`);
+          if (btn) {
+            const color = 
+              hash === 'tcs' ? 'blue' :
+              hash === 'wipro' ? 'indigo' :
+              hash === 'infosys' ? 'cyan' : 'purple';
+            showTab(hash, btn, color);
+          }
+        }
+      }
+    };
+  </script>
+</body>
+</html>

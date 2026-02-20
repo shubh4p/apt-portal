@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Infosys SP/DSE · aptitude portal</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..800&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <script>
+    if (!localStorage.getItem("username")) window.location.href = "login.html";
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { 
+        extend: { 
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            deep: { 950: '#0B0B12', 900: '#13131C', 800: '#1E1E2A' },
+            infosys: { 50: '#ecfeff', 100: '#cffafe', 600: '#0891b2', 400: '#22d3ee' }
+          }
+        } 
+      }
+    }
+  </script>
+
+  <style>
+    .fade-up { opacity: 0; transform: translateY(20px); transition: opacity 0.6s cubic-bezier(0.2, 0.9, 0.3, 1), transform 0.6s cubic-bezier(0.2, 0.9, 0.3, 1); }
+    .fade-up.visible { opacity: 1; transform: translateY(0); }
+    
+    .bg-grid-pattern {
+      background-image: radial-gradient(rgba(8, 145, 178, 0.08) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .dark body { background-color: #0B0B12; }
+    .dark .bg-white { background-color: #16161F !important; }
+    .dark .border-slate-200 { border-color: #2A2A37 !important; }
+    .dark .text-slate-500 { color: #8A8A9E !important; }
+    .dark .text-slate-600 { color: #B0B0C0 !important; }
+
+    .tab-active {
+      background-color: #0891b2 !important;
+      color: white !important;
+    }
+  </style>
+</head>
+
+<body class="bg-soft-50 dark:bg-[#0B0B12] text-slate-900 dark:text-slate-200 min-h-screen flex flex-col font-sans antialiased relative overflow-x-hidden">
+
+  <div class="absolute inset-0 z-[-1] bg-grid-pattern [mask-image:linear-gradient(to_bottom,white,transparent)] dark:[mask-image:linear-gradient(to_bottom,black,transparent)] pointer-events-none"></div>
+  <div class="fixed top-20 -left-20 w-80 h-80 bg-cyan-200/30 dark:bg-cyan-800/20 rounded-full blur-[120px] z-[-1]"></div>
+
+  <nav class="sticky top-4 z-50 max-w-7xl mx-auto w-[calc(100%-2.5rem)] px-5 py-3 rounded-2xl bg-white/70 dark:bg-[#16161F]/80 backdrop-blur-xl border border-white/30 dark:border-[#2A2A37]/80 shadow-sm">
+    <div class="flex justify-between items-center">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="window.location.href='index.html'">
+        <span class="bg-cyan-600 text-white px-2.5 py-1 rounded-lg text-sm font-bold tracking-wider">INFOSYS</span>
+        <span class="text-xl font-semibold tracking-tight">
+          <span class="bg-gradient-to-r from-cyan-600 to-teal-500 bg-clip-text text-transparent">SP/DSE</span>
+          <span class="text-slate-500 dark:text-slate-500 font-light mx-1">/</span>
+          <span class="text-sm font-medium text-slate-500 dark:text-slate-400">practice</span>
+        </span>
+      </div>
+      <button onclick="window.location.href='index.html'" class="px-5 py-2 rounded-full bg-white dark:bg-[#1E1E2A] border border-slate-200 dark:border-[#353542] text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#262633] text-sm font-medium shadow-sm transition-all flex items-center gap-2 active:scale-95">
+        <span>←</span> <span class="hidden sm:inline">back</span>
+      </button>
+    </div>
+  </nav>
+
+  <main class="flex-grow max-w-7xl mx-auto w-full px-5 sm:px-6 py-12 flex flex-col items-center">
+    
+    <div class="text-center mb-16 w-full">
+      <div class="fade-up inline-flex flex-col items-center">
+        <div class="mb-5 p-5 bg-cyan-50 dark:bg-[#1E1E2A] rounded-3xl border border-cyan-100 dark:border-[#353542] shadow-sm">
+          <span class="text-6xl drop-shadow-md">🌐</span>
+        </div>
+        <span class="text-xs uppercase tracking-[0.3em] font-semibold text-cyan-600 dark:text-cyan-400 bg-cyan-50 dark:bg-[#1E1E2A] px-4 py-2 rounded-full border border-cyan-100 dark:border-[#353542] mb-4">specialist programmer · dse</span>
+        <h1 class="text-4xl md:text-5xl font-medium tracking-tight mb-4 text-slate-800 dark:text-white max-w-3xl">
+          Infosys SP/DSE
+        </h1>
+        <p class="text-lg text-slate-500 dark:text-[#B0B0C0] max-w-2xl mx-auto leading-relaxed">
+          Premium Roles · Pure Coding Assessment · Up to ₹21 LPA
+        </p>
+        <div class="mt-4 flex justify-center gap-3">
+          <span class="text-xs px-3 py-1.5 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 rounded-full">⚡ No Aptitude</span>
+          <span class="text-xs px-3 py-1.5 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 rounded-full">📋 Only Coding</span>
+        </div>
+      </div>
+
+      <!-- Section Filter Tabs - CORRECT: Only Coding sections for SP/DSE -->
+      <div class="fade-up flex overflow-x-auto no-scrollbar justify-center gap-2 md:gap-3 max-w-4xl mx-auto mt-12 p-1.5 bg-white/50 dark:bg-[#16161F]/60 backdrop-blur-sm border border-slate-200/60 dark:border-[#2A2A37]/80 rounded-2xl shadow-sm">
+        <button onclick="filterTests('All')" id="tab-All" class="tab-btn flex-1 min-w-[100px] px-4 py-2.5 rounded-xl text-sm font-medium transition-all bg-cyan-600 text-white shadow-md">All tests</button>
+        <button onclick="filterTests('Coding - Easy')" id="tab-Coding - Easy" class="tab-btn flex-1 min-w-[120px] px-4 py-2.5 rounded-xl text-sm font-medium text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white transition-all">Easy</button>
+        <button onclick="filterTests('Coding - Medium')" id="tab-Coding - Medium" class="tab-btn flex-1 min-w-[120px] px-4 py-2.5 rounded-xl text-sm font-medium text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white transition-all">Medium</button>
+        <button onclick="filterTests('Coding - Hard')" id="tab-Coding - Hard" class="tab-btn flex-1 min-w-[100px] px-4 py-2.5 rounded-xl text-sm font-medium text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white transition-all">Hard</button>
+        <button onclick="filterTests('Pseudocode')" id="tab-Pseudocode" class="tab-btn flex-1 min-w-[120px] px-4 py-2.5 rounded-xl text-sm font-medium text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white transition-all">Pseudocode</button>
+      </div>
+      
+      <!-- Optional: Toggle for Regular vs SP/DSE -->
+      <div class="mt-4 flex justify-center">
+        <div class="inline-flex rounded-full border border-slate-200 dark:border-[#2A2A37] p-1 bg-white/50 dark:bg-[#16161F]/50 backdrop-blur-sm">
+          <button onclick="window.location.href='infosys.html'" class="px-4 py-1.5 rounded-full text-xs font-medium bg-cyan-600 text-white">SP/DSE</button>
+          <button onclick="window.location.href='infosys-regular.html'" class="px-4 py-1.5 rounded-full text-xs font-medium text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white">Regular</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="testGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 w-full mb-16 max-w-6xl"></div>
+
+  </main>
+
+  <footer class="w-full border-t border-slate-200/60 dark:border-[#2A2A37]/80 py-8 text-center text-slate-400 dark:text-[#6B6B80] text-sm">
+    <p>© 2026 aptitude portal · infosys sp/dse preparation</p>
+  </footer>
+
+  <script>
+    let currentFilter = 'All';
+
+    document.addEventListener("DOMContentLoaded", () => {
+      if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      }
+      renderTests();
+      setTimeout(() => document.querySelectorAll('.fade-up').forEach((el) => el.classList.add('visible')), 50);
+    });
+
+    function filterTests(section) {
+      currentFilter = section;
+      
+      document.querySelectorAll('.tab-btn').forEach(tab => {
+        tab.className = "tab-btn flex-1 min-w-[100px] px-4 py-2.5 rounded-xl text-sm font-medium text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white transition-all";
+      });
+      
+      const activeTab = document.getElementById(`tab-${section}`);
+      if(activeTab) {
+        activeTab.className = "tab-btn flex-1 min-w-[100px] px-4 py-2.5 rounded-xl text-sm font-medium transition-all bg-cyan-600 text-white shadow-md";
+      }
+
+      renderTests();
+    }
+
+    function renderTests() {
+      const grid = document.getElementById('testGrid');
+      let allTests = [], questionsDB = [];
+      try {
+        allTests = JSON.parse(localStorage.getItem('mockTestsDB')) || [];
+        questionsDB = JSON.parse(localStorage.getItem('customQuestions')) || [];
+      } catch (e) {}
+      
+      // Filter ONLY Infosys sectional tests (exclude full mocks)
+      let companyTests = allTests.filter(t => t && t.company === 'Infosys' && t.type !== 'fullmock');
+
+      // Apply specific filter rules - now matching coding difficulty
+      if (currentFilter !== 'All') {
+        if (currentFilter === 'Coding - Easy') {
+          companyTests = companyTests.filter(t => t.section?.includes('Easy') || t.level === 'Easy');
+        } else if (currentFilter === 'Coding - Medium') {
+          companyTests = companyTests.filter(t => t.section?.includes('Medium') || t.level === 'Medium');
+        } else if (currentFilter === 'Coding - Hard') {
+          companyTests = companyTests.filter(t => t.section?.includes('Hard') || t.level === 'Hard');
+        } else if (currentFilter === 'Pseudocode') {
+          companyTests = companyTests.filter(t => t.section?.includes('Pseudocode'));
+        } else {
+          companyTests = companyTests.filter(t => t.section === currentFilter);
+        }
+      }
+
+      const previewTestId = localStorage.getItem('previewTestId');
+
+      if (companyTests.length === 0) {
+        grid.innerHTML = `<div class="col-span-full py-20 flex flex-col items-center justify-center"><div class="fade-up visible text-center"><div class="text-7xl mb-6 opacity-40">📭</div><h3 class="text-2xl font-medium text-slate-600 dark:text-slate-300 mb-3">No coding tests available</h3><p class="text-slate-500 dark:text-[#8A8A9E] max-w-md mx-auto">Check back later for new practice tests.</p></div></div>`;
+        return;
+      }
+
+      grid.innerHTML = companyTests.reverse().map((test, index) => {
+        const testQuestions = questionsDB.filter(q => q.testId === test.id);
+        const questionCount = testQuestions.length;
+        const isPreview = test.id === previewTestId;
+        
+        // Calculate difficulty distribution
+        const easyCount = testQuestions.filter(q => q.level === 'Easy').length;
+        const mediumCount = testQuestions.filter(q => q.level === 'Medium').length;
+        const hardCount = testQuestions.filter(q => q.level === 'Hard').length;
+
+        // Determine icon based on difficulty
+        let icon = '💻';
+        let difficultyColor = 'cyan';
+        if (test.section?.includes('Easy') || test.level === 'Easy') {
+          icon = '🌱';
+          difficultyColor = 'emerald';
+        } else if (test.section?.includes('Medium') || test.level === 'Medium') {
+          icon = '📊';
+          difficultyColor = 'amber';
+        } else if (test.section?.includes('Hard') || test.level === 'Hard') {
+          icon = '🔥';
+          difficultyColor = 'rose';
+        } else if (test.section?.includes('Pseudocode')) {
+          icon = '📝';
+          difficultyColor = 'purple';
+        }
+
+        return `
+          <div class="fade-up group bg-white/60 dark:bg-[#16161F]/70 backdrop-blur-sm border ${isPreview ? 'border-cyan-500 ring-4 ring-cyan-200 dark:ring-cyan-900/50' : 'border-slate-200/60 dark:border-[#2A2A37]/80'} rounded-3xl p-7 hover:bg-white dark:hover:bg-[#1C1C28] hover:border-cyan-300 dark:hover:border-cyan-700/80 hover:shadow-xl transition-all duration-300 relative" style="transition-delay: ${index * 50}ms">
+            
+            ${isPreview ? '<div class="absolute -top-2 -right-2 bg-cyan-600 text-white px-3 py-1 rounded-full text-xs font-bold z-10 shadow-lg">Preview</div>' : ''}
+            
+            <div class="w-14 h-14 mb-5 bg-${difficultyColor}-50 dark:bg-${difficultyColor}-900/20 rounded-2xl flex items-center justify-center group-hover:scale-110 group-hover:rotate-3 transition-transform duration-300">
+              <span class="text-3xl">${icon}</span>
+            </div>
+            
+            <h3 class="text-xl font-semibold mb-1 tracking-tight truncate" title="${test.title}">${test.title}</h3>
+            
+            <div class="flex flex-wrap items-center gap-2 mb-3">
+              <span class="text-xs font-medium px-2 py-1 rounded-full bg-cyan-50 dark:bg-cyan-900/20 text-cyan-600 dark:text-cyan-400 border border-cyan-100 dark:border-cyan-800/30">
+                Infosys
+              </span>
+              <span class="text-xs px-2 py-1 rounded-full bg-${difficultyColor}-100 dark:bg-${difficultyColor}-900/30 text-${difficultyColor}-700 dark:text-${difficultyColor}-400 border border-${difficultyColor}-200 dark:border-${difficultyColor}-800/30">
+                ${test.section?.replace('Coding - ', '') || test.level || 'Coding'}
+              </span>
+            </div>
+            
+            <div class="flex items-center gap-3 text-slate-500 dark:text-[#8A8A9E] text-sm mb-4">
+              <span class="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-800/50 px-3 py-1.5 rounded-lg border border-slate-200/60 dark:border-slate-700/50">
+                <span class="text-sm">⏱️</span> ${test.time} min
+              </span>
+              <span class="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-800/50 px-3 py-1.5 rounded-lg border border-slate-200/60 dark:border-slate-700/50">
+                <span class="text-sm">📋</span> ${questionCount} problems
+              </span>
+            </div>
+            
+            ${questionCount > 0 ? `
+              <div class="flex flex-wrap gap-1 mb-4 justify-center">
+                ${easyCount > 0 ? `<span class="text-xs px-2 py-1 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 rounded-full">${easyCount} Easy</span>` : ''}
+                ${mediumCount > 0 ? `<span class="text-xs px-2 py-1 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 rounded-full">${mediumCount} Med</span>` : ''}
+                ${hardCount > 0 ? `<span class="text-xs px-2 py-1 bg-rose-100 dark:bg-rose-900/30 text-rose-700 dark:text-rose-400 rounded-full">${hardCount} Hard</span>` : ''}
+              </div>
+            ` : ''}
+            
+            <button onclick="startTest('${test.id}', ${test.time}, '${test.title.replace(/'/g, "\\'")}')" 
+              class="w-full px-5 py-3 rounded-xl font-medium transition-all duration-200 flex items-center justify-center gap-2 text-sm mt-auto
+              ${questionCount > 0 ? 
+                'bg-slate-900 hover:bg-cyan-600 dark:bg-cyan-600 dark:hover:bg-cyan-700 text-white shadow-md hover:shadow-lg transform hover:-translate-y-0.5 active:scale-95' : 
+                'bg-slate-200 text-slate-500 cursor-not-allowed dark:bg-slate-800/50'}">
+              ${questionCount > 0 ? 'solve →' : '⚠️ no problems'}
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      if (previewTestId) {
+        setTimeout(() => {
+          localStorage.removeItem('previewTestId');
+        }, 5000);
+      }
+      setTimeout(() => grid.querySelectorAll('.fade-up').forEach(el => el.classList.add('visible')), 10);
+    }
+
+    function startTest(id, timeLimit, title) {
+      const tests = JSON.parse(localStorage.getItem('mockTestsDB')) || [];
+      const test = tests.find(t => t.id === id);
+      
+      if (!test) {
+        alert("Test not found!");
+        return;
+      }
+      
+      localStorage.setItem("currentTestId", id);
+      localStorage.setItem("currentTestTime", timeLimit || 30);
+      localStorage.setItem("currentTestTitle", title || test.title);
+      localStorage.setItem("currentCompany", test.company);
+      localStorage.setItem("currentSection", test.section);
+      
+      window.location.href = "instructions.html";
+    }
+  </script>
+</body>
+</html>
